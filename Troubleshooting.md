@@ -18,7 +18,7 @@ minecraft-mcp writes its log to stderr. Claude Desktop shows it in its MCP logs,
 
 ## Many tools fail
 
-**“WorldAPI x.y.z is older than 3.0.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 3.0's endpoints.
+**“WorldAPI x.y.z is older than 3.3.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 3.3's endpoints.
 
 ## A tool returns an error
 

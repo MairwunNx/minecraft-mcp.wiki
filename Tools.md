@@ -1,10 +1,10 @@
 # Tools
 
-minecraft-mcp has 71 tools. Related actions share one tool, so the agent picks fast and doesn't get lost. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
+minecraft-mcp has 73 tools. Related actions share one tool, so the agent picks fast and doesn't get lost. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
 
 Each tool also tells the client whether it only reads, can be repeated safely, or destroys something, so clients like Claude Code can ask you first.
 
-## Look (28 tools)
+## Look (29 tools)
 
 Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coordinates, inventories, chests, and death places also need `players:private`.
 
@@ -16,6 +16,7 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `get_chat` | Chat history (needs `chat:read` too). |
 | `wait_for_event` | Waits for a live event, such as a player joining; console lines too, with `logs:read`. |
 | `list_worlds`, `get_world` | Time, weather, difficulty, spawn, the border, game rules, size. |
+| `get_spawn` | Where players join and respawn without a bed, with the respawn radius and spawn protection. |
 | `locate` | The nearest blocks, biomes, or structures, around a point or a player. |
 | `get_block` | What's at a spot, a container's slots included. |
 | `get_biome`, `get_highest_block` | The biome and the surface height at a spot. |
@@ -40,11 +41,12 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `list_configs` | `files:read` | The server's and each plugin's configs. |
 | `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | Folders, and files as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs too. |
 
-## World (11 tools, `world:write`)
+## World (12 tools, `world:write`)
 
 | Tool | What it does |
 |---|---|
-| `set_world` | Time, weather, difficulty, PvP, spawn. |
+| `set_world` | Time, weather, difficulty, PvP, and the world's own spawn point for teleports. |
+| `set_spawn` | Moves where players join and respawn, to another world too, and the respawn radius. |
 | `set_gamerule`, `set_world_border` | Game rules and the world border. |
 | `set_block`, `fill_blocks` | One block, or a box of them. |
 | `force_load_chunk` | Keeps a chunk loaded, or lets it go. |

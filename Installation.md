@@ -4,7 +4,7 @@ minecraft-mcp runs on your computer, next to your AI client. It needs a server t
 
 ## What you need
 
-1. **A Paper server with [WorldAPI](https://github.com/MairwunNx/minecraft-worldapi) 3.0.0 or newer.** With an older WorldAPI, minecraft-mcp warns at start and many tools fail.
+1. **A Paper server with [WorldAPI](https://github.com/MairwunNx/minecraft-worldapi) 3.3.0 or newer.** With an older WorldAPI, minecraft-mcp warns at start and many tools fail.
 2. **WorldAPI's address.** It ends in `/api/v1`: `http://localhost:8110/api/v1` on the same machine, or the public URL your proxy gives it.
 3. **A WorldAPI token**, optional. Run `/worldapi token create agent` in game, click the groups you want, and copy the token from the chat. Without a token, the agent sees only what WorldAPI lets visitors read. [Tokens and permissions](Tokens-and-permissions) says which group fits which job.
 4. **Node.js 22 or newer**, for clients that start the server with `npx`. Claude Desktop runs the bundle with its own Node.js, so it doesn't need one.

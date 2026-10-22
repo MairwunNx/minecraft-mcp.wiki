@@ -15,7 +15,7 @@ WorldAPI's admin panel can make tokens too.
 
 | You want | Group | The agent can |
 |---|---|---|
-| Chat about the server, help new players, explore the API | `viewer` | Look: players, worlds, chests, stats, events, chat. 28 tools, none of them change anything. |
+| Chat about the server, help new players, explore the API | `viewer` | Look: players, worlds, chests, stats, events, chat. 29 tools, none of them change anything. |
 | Moderate | `moderator` | Also read the logs, kick, ban, whitelist, teleport, and give items. |
 | Run the server | `admin` | Everything but files and Java: the world, the console, restarts, tokens. |
 | Edit configs | `owner` | Also change files and run Java. Treat it like SSH access, and give it only for that session. |

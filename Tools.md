@@ -63,7 +63,7 @@ Most of them need the player online. `edit_items` works on players too.
 | Tool | What it does |
 |---|---|
 | `get_access` | The whitelist, operators, and bans. |
-| `manage_access` | The whitelist, operators, bans and pardons of players and IPs, and kicks, in one call. |
+| `manage_access` | The whitelist, operators, bans and pardons of players and IPs, and kicks, in one call. Operators need `server:console` too. |
 
 ## Server (5 tools)
 

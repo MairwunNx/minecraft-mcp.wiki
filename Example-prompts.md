@@ -4,7 +4,7 @@ Ask in plain words, and the agent picks the tools. Here is what a few questions 
 
 ## “Why is the server lagging?” (`viewer`)
 
-The agent calls `get_server_status` with `detail` for TPS and tick times, then `get_entity_summary` for the entity counts and the busiest chunks, and `list_chunks` to see what loads them.
+The agent calls `get_server_status` with `include: ["performance"]` for TPS and tick times, then `get_entity_summary` for the entity counts and the busiest chunks, and `list_chunks` to see what loads them.
 
 > TPS dropped to 14. Most of the tick goes to the overworld: chunk −12, 40 holds 840 item entities and 96 chickens, next to Alex's farm. Clearing the items or slowing the farm should help. Want me to remove the dropped items there?
 
@@ -16,7 +16,7 @@ The agent calls `list_files` on `logs/` to find the last session's log. Then it 
 
 ## “Raise the view distance to 12.” (`owner`)
 
-The agent calls `read_file` on `server.properties` to see the current value and its sha256. Then it calls `set_config_values` with `{ "view-distance": 12 }` and that sha256, so the write fails if someone changed the file meanwhile. Your client asks you to confirm first, since the tool changes a file.
+The agent calls `read_file` on `server.properties` to see the current value and its sha256. Then it calls `edit_file` with `values` `{ "view-distance": 12 }` and that sha256, so the write fails if someone changed the file meanwhile. Your client asks you to confirm first, since the tool changes a file.
 
 > Done: `view-distance` is 12 instead of 10, and the previous file is in WorldAPI's backups. The server reads it only at start, so it takes effect after a restart. Restart in five minutes with a warning?
 
@@ -26,9 +26,15 @@ The agent calls `restart_server` with `countdownSeconds` 600 and a message. Play
 
 > The restart is set for 21:30, and everyone online got the first warning. Say “cancel the restart” to call it off.
 
+## “Give everyone a home command kit.” (`admin`)
+
+The agent calls `search_commands` with `queries` `["home", "kit"]` to learn which plugin has them and how they're typed, then `run_command` with the commands in order. Your client asks you to confirm first, since console commands change the world.
+
+> Essentials has `/sethome [name]` and `/kit <kit> [player]`. I ran `kit starter` for each of the five players online, and each got the kit.
+
 ## “I'm new here. Where am I, and what should I do first?” (`viewer`, with `WORLDAPI_PLAYER`)
 
-The agent calls `get_player` for your position and inventory, `get_world` for the time, `get_biome` where you stand, and `locate` for the nearest village.
+The agent calls `get_player` for your position and inventory, `get_world` for the time, `get_block` where you stand for the biome, and `locate` for the nearest village.
 
 > You're in a birch forest at 210, 71, −340, and night falls in four minutes. You have a wooden axe and six apples. The nearest village is 300 blocks east. Get wood and build a shelter before dark.
 

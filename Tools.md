@@ -1,102 +1,88 @@
 # Tools
 
-minecraft-mcp has 73 tools. Related actions share one tool, so the agent picks fast and doesn't get lost. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
+minecraft-mcp has 46 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
 
 Each tool also tells the client whether it only reads, can be repeated safely, or destroys something, so clients like Claude Code can ask you first.
 
-## Look (29 tools)
+## Look (17 tools)
 
 Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coordinates, inventories, chests, and death places also need `players:private`.
 
 | Tool | What it does |
 |---|---|
-| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `detail` adds tick percentiles, CPU, load per world, and the JVM's memory pools, garbage collection, and threads. |
+| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, container limits; needs `system:read`). |
 | `list_plugins` | Plugins with their folders and config files. |
-| `get_events` | Recorded events: joins, deaths, block changes, and more. |
-| `get_chat` | Chat history (needs `chat:read` too). |
+| `get_events` | Recorded events: joins, deaths, advancements, and more; `player.chat` is the chat history (needs `chat:read`). |
 | `wait_for_event` | Waits for a live event, such as a player joining; console lines too, with `logs:read`. |
-| `list_worlds`, `get_world` | Time, weather, difficulty, spawn, the border, game rules, size. |
-| `get_spawn` | Where players join and respawn without a bed, with the respawn radius and spawn protection. |
+| `get_world` | Every world, or one: time, weather, difficulty, its spawn, the border, game rules. `include` adds rule types and defaults, size on disk, and the server's respawn point. |
 | `locate` | The nearest blocks, biomes, or structures, around a point or a player. |
-| `get_block` | What's at a spot, a container's slots included. |
-| `get_biome`, `get_highest_block` | The biome and the surface height at a spot. |
-| `list_chunks`, `get_chunk` | Loaded chunks, sorted by load, and what one holds. |
+| `get_block` | Up to 16 spots at once: type, state, biome, light, a container's slots, a sign's text. Without `y`, the surface of the column. |
+| `list_chunks` | Loaded chunks, sorted by load, or what one chunk holds. |
 | `find_containers` | Chests and barrels nearby, and which of them hold an item. |
 | `get_entity_summary` | Entity counts by type and the busiest chunks first. |
-| `list_entities`, `get_entity` | Mobs and items one by one, with villager trades, leashes, and spawn reasons. |
-| `list_players`, `list_online_players` | Everyone who ever played, and who's on now. |
-| `get_player` | One player; `include` adds the inventory, ender chest, effects, deaths, sessions, statistics, and advancements in one call. |
-| `get_player_statistics`, `get_player_advancements` | A player's statistics and advancements. |
-| `check_permission` | Whether a player has a permission. |
-| `get_leaderboard`, `get_aggregates` | Rankings by any statistic, and server totals. |
+| `list_entities` | Mobs and items one by one, or one entity in detail with villager trades, leashes, and spawn reasons. |
+| `list_players` | Everyone who ever played, or who's on now with their state. |
+| `get_player` | One player or up to 10; `include` adds the inventory, ender chest, effects, deaths, sessions, statistics, and advancements, and `statistics`, `advancements`, and `permission` read them in full. |
+| `get_leaderboard` | Up to 5 rankings by any statistic at once; without one, the presets and server totals. |
 | `get_recipes` | How to craft anything. |
 | `list_extensions`, `read_extension` | Data other plugins share through WorldAPI; their events come through `get_events` and `wait_for_event` too. |
 
-## Logs, host, and configs (5 tools)
+## Logs, commands, and configs (4 tools)
 
 | Tool | Permission | What it does |
 |---|---|---|
 | `get_server_log` | `logs:read` | The console since WorldAPI started, by level and text. |
-| `get_system` | `system:read` | CPU, RAM, swap, disk, container limits, and the Java runtime. |
-| `list_configs` | `files:read` | The server's and each plugin's configs. |
-| `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | Folders, and files as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs too. |
+| `search_commands` | `commands:read` or `server:console` | The server's commands with their aliases, the plugin that owns each, its description, and its usage. Searches several words at once, or lists one plugin's. |
+| `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | Folders and the server's and plugins' config files, and files as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs too. |
 
-## World (12 tools, `world:write`)
+## World (8 tools, `world:write`)
 
 | Tool | What it does |
 |---|---|
-| `set_world` | Time, weather, difficulty, PvP, and the world's own spawn point for teleports. |
-| `set_spawn` | Moves where players join and respawn, to another world too, and the respawn radius. |
-| `set_gamerule`, `set_world_border` | Game rules and the world border. |
-| `set_block`, `fill_blocks` | One block, or a box of them. |
+| `set_world` | Time, weather, difficulty, PvP, game rules, the world border, the world's own spawn, and the server's respawn point, in one call. |
+| `set_blocks` | Up to 64 single blocks, or a box of them. |
 | `force_load_chunk` | Keeps a chunk loaded, or lets it go. |
-| `edit_container` | Gives, sets or clears a slot, or empties a chest. |
+| `edit_items` | Gives, sets, takes, or clears items in a chest (or, with `players:write`, a player's inventory and ender chest). |
 | `spawn_entity`, `update_entity`, `remove_entity` | Spawns, changes, and removes entities: one, or many by type and area. |
 | `world_effect` | Lightning, explosions, sounds, particles. |
 
-## Players (8 tools, `players:write`)
+## Players (5 tools, `players:write`)
 
-Most of them need the player online.
+Most of them need the player online. `edit_items` works on players too.
 
 | Tool | What it does |
 |---|---|
 | `teleport_player` | Moves a player to coordinates, another player, or a world's spawn. |
 | `set_player_property` | Game mode, health, food, experience, flight, speed, display name, and more. |
-| `send_message`, `broadcast` | A chat message, title, or action bar text to one player (with a sound, if you like) or to everyone. |
-| `give_item`, `edit_inventory` | Gives items, or sets and clears inventory slots. |
+| `send_message` | A chat message, title, or action bar text to some players (with a sound, if you like) or to everyone. |
 | `set_effects` | Adds or removes potion effects. |
-| `set_advancement` | Grants or revokes an advancement. |
+| `set_advancement` | Grants or revokes advancements. |
 
-## Moderation (5 tools, `players:moderate`)
+## Moderation (2 tools, `players:moderate`)
 
 | Tool | What it does |
 |---|---|
 | `get_access` | The whitelist, operators, and bans. |
-| `manage_whitelist` | Adds or removes players, turns the whitelist on or off. |
-| `set_operator` | Grants or revokes operator. |
-| `manage_bans` | Bans or pardons a player or an IP. |
-| `kick_player` | Kicks a player with a reason. |
+| `manage_access` | The whitelist, operators, bans and pardons of players and IPs, and kicks, in one call. |
 
-## Server (6 tools)
+## Server (5 tools)
 
 | Tool | Permission | What it does |
 |---|---|---|
-| `run_command` | `server:console` | Runs any console command and returns its output. Every call lands in the audit log. |
+| `run_command` | `server:console` | Runs up to 16 console commands in order and returns each one's output. The console may run anything, so this changes the world like an operator would. Every command lands in the audit log. |
 | `save_worlds` | `server:control` | Saves every world. |
-| `restart_server`, `stop_server` | `server:control` | Restarts or stops with a countdown and warnings, or cancels one. |
-| `list_tokens`, `get_audit_log` | `tokens:manage` | WorldAPI's tokens, and what each of them changed. |
+| `restart_server` | `server:control` | Restarts or stops with a countdown and warnings, cancels one, or tells whether one is pending. |
+| `list_tokens`, `get_audit_log` | `tokens:manage` | WorldAPI's tokens with its groups, and what each of them changed. |
 
-## Configs (3 tools, `files:write`)
+## Configs (1 tool, `files:write`)
 
 | Tool | What it does |
 |---|---|
-| `edit_file` | Replaces exact text, like an editor's find and replace. |
-| `set_config_values` | Sets keys by dotted path in YAML, `.properties`, or JSON, comments kept. |
-| `write_file` | Creates or replaces a whole file. |
+| `edit_file` | Replaces exact text, sets keys by dotted path in YAML, `.properties`, or JSON (comments kept), or writes a whole file. |
 
 Each write can pass the sha256 that `read_file` shows, so it fails if someone changed the file meanwhile.
 
-## Java (5 tools, `code`)
+## Java (4 tools, `code`)
 
 These work only when WorldAPI turns scripts on.
 
@@ -104,8 +90,33 @@ These work only when WorldAPI turns scripts on.
 |---|---|
 | `execute_java` | Compiles and runs Java once and returns the result. |
 | `load_java_script` | Loads a script that stays and reacts to events. |
-| `list_java_scripts`, `get_java_script` | Loaded scripts, and one script's source with its latest log lines and errors. |
+| `list_java_scripts` | Loaded scripts, or one script's source with its latest log lines and errors. |
 | `unload_java_script` | Unloads a script. |
+
+## Tools from before 4.0
+
+minecraft-mcp 4.0 folded 31 tools into others. If a prompt of yours names an old one:
+
+| Old tool | Now |
+|---|---|
+| `get_system` | `get_server_status` with `include: ["host"]` (`detail` is `include: ["performance"]`) |
+| `get_chat` | `get_events` with `types: ["player.chat"]` |
+| `list_worlds`, `get_spawn` | `get_world` without `world`, and with `include: ["respawn"]` |
+| `set_spawn`, `set_gamerule`, `set_world_border` | `set_world` with `respawn`, `rules`, `border` |
+| `get_biome`, `get_highest_block` | `get_block` (it names the biome; leave out `y` for the surface) |
+| `get_chunk` | `list_chunks` with `chunk` |
+| `set_block`, `fill_blocks` | `set_blocks` with `blocks` or `box` |
+| `give_item`, `edit_inventory`, `edit_container` | `edit_items` with `player` or `block` |
+| `get_entity` | `list_entities` with `uuid` |
+| `list_online_players` | `list_players` with `online: true` |
+| `get_player_statistics`, `get_player_advancements`, `check_permission` | `get_player` with `statistics`, `advancements`, `permission` |
+| `get_aggregates` | `get_leaderboard` without `statistics` |
+| `broadcast` | `send_message` without `players` |
+| `manage_whitelist`, `set_operator`, `manage_bans`, `kick_player` | `manage_access` |
+| `stop_server` | `restart_server` with `action: "stop"` |
+| `list_configs` | `list_files` with `configs: true` |
+| `set_config_values`, `write_file` | `edit_file` with `values` or `content` |
+| `get_java_script` | `list_java_scripts` with `id` |
 
 ## Prompts
 

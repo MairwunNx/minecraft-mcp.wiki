@@ -67,6 +67,6 @@ Run minecraft-mcp once and connect agents from other machines, or clients that o
 3. Point clients at `http://<host>:3333/mcp` and have them send `Authorization: Bearer <MCP_HTTP_TOKEN>`.
 4. Put HTTPS in front of it before it leaves your network.
 
-Without `MCP_HTTP_TOKEN`, the server listens only on `127.0.0.1`, `::1`, or `localhost`, and refuses to start with any other `--host`.
+Without `MCP_HTTP_TOKEN`, the server listens only on `127.0.0.1`, `::1`, or `localhost`, refuses to start with any other `--host`, and answers only requests whose `Host` and `Origin` name this machine.
 
 Next: [Configuration](Configuration).

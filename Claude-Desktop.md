@@ -5,7 +5,7 @@ Claude Desktop installs minecraft-mcp from a bundle in one click and runs it wit
 1. Download [minecraft-mcp.mcpb](https://github.com/MairwunNx/minecraft-mcp/releases/latest/download/minecraft-mcp.mcpb). The link always points at the newest release; older bundles are on the [Releases](https://github.com/MairwunNx/minecraft-mcp/releases) page.
 2. Open the file. Claude Desktop shows the extension and asks you to install it.
 3. Fill in the settings:
-   - **WorldAPI URL**, required: the address with `/api/v1`, such as `http://localhost:8110/api/v1`.
+   - **WorldAPI URL**: the address with `/api/v1`, such as `http://localhost:8110/api/v1`. Leave it empty for the world you play alone with the WorldAPI mod ([Singleplayer](Singleplayer)).
    - **WorldAPI token**, optional: leave it empty to see what visitors may read.
    - **Your player name**, optional: who “I” and “me” are when you ask about yourself.
    - **Read only**, optional: hides every tool that changes the server.

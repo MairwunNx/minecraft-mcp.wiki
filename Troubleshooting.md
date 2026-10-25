@@ -21,7 +21,7 @@ Without `WORLDAPI_URL`, minecraft-mcp looks for a singleplayer world with the Wo
 
 ## Many tools fail
 
-**“WorldAPI x.y.z is older than 3.3.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 3.3's endpoints.
+**“WorldAPI x.y.z is older than 4.2.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 4.2's endpoints.
 
 ## A tool returns an error
 

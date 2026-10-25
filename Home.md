@@ -1,6 +1,6 @@
 # minecraft-mcp
 
-minecraft-mcp connects an AI client, such as Claude, to your Minecraft server. It runs next to the client, talks to the [WorldAPI](https://github.com/MairwunNx/minecraft-worldapi) plugin on a Paper server, and gives the agent tools to look at the world and, if your token allows, to change it. This wiki walks you through it one step at a time.
+minecraft-mcp connects an AI client, such as Claude, to your Minecraft server. It runs next to the client, talks to [WorldAPI](https://github.com/MairwunNx/minecraft-worldapi) on a Paper, Fabric, or NeoForge server, or in the world you play alone ([Singleplayer](Singleplayer)), and gives the agent tools to look at the world and, if your token allows, to change it. This wiki walks you through it one step at a time.
 
 ## For players and server owners
 

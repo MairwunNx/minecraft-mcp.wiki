@@ -4,10 +4,13 @@ minecraft-mcp writes its log to stderr. Claude Desktop shows it in its MCP logs,
 
 ## The server doesn't start
 
-- **“Set WORLDAPI_URL to the WorldAPI base URL”**: the variable is missing. Add it to the client's `env` block.
 - **“WORLDAPI_URL isn't a URL”** or **“must use http or https”**: check the address. It looks like `http://localhost:8110/api/v1`.
 - **“Set MCP_HTTP_TOKEN to listen on …”**: with `--http`, any `--host` beyond `127.0.0.1`, `::1`, or `localhost` needs `MCP_HTTP_TOKEN`.
 - **`npx` not found**: install Node.js 22 or newer, then restart the client. Claude Desktop's bundle doesn't need it.
+
+## “No Minecraft world with WorldAPI is open”
+
+Without `WORLDAPI_URL`, minecraft-mcp looks for a singleplayer world with the WorldAPI mod. Open a world in the game; the next call reaches it. For a server, set `WORLDAPI_URL`. See [Singleplayer](Singleplayer).
 
 ## The agent has fewer tools than expected
 

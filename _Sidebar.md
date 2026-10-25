@@ -7,6 +7,7 @@
 - [Claude Code](Claude-Code)
 - [Cursor](Cursor)
 - [Other clients](Other-clients)
+- [Singleplayer](Singleplayer)
 - [Configuration](Configuration)
 - [Tokens and permissions](Tokens-and-permissions)
 - [Tools](Tools)

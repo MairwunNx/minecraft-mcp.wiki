@@ -16,6 +16,16 @@ Claude Code starts minecraft-mcp with `npx`, so you need Node.js 22 or newer.
 2. Start Claude Code and run `/mcp`. You should see `minecraft` connected, with its tools.
 3. Ask “who's online?”.
 
+## Singleplayer
+
+With the WorldAPI mod in your game, leave everything out:
+
+```sh
+claude mcp add minecraft -- npx -y @mairwunnx/minecraft-mcp
+```
+
+See [Singleplayer](Singleplayer).
+
 ## Try it on Moonlands
 
 ```sh

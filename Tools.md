@@ -22,7 +22,7 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `get_entity_summary` | Entity counts by type and the busiest chunks first. |
 | `list_entities` | Mobs and items one by one, or one entity in detail with villager trades, leashes, and spawn reasons. |
 | `list_players` | Everyone who ever played, or who's on now with their state. |
-| `get_player` | One player or up to 10; `include` adds the inventory, ender chest, effects, deaths, sessions, statistics, and advancements, and `statistics`, `advancements`, and `permission` read them in full. |
+| `get_player` | One player or up to 10; `include` adds the inventory, ender chest, effects, deaths, sessions, statistics, advancements, and `target`, what the player looks at, and `statistics`, `advancements`, and `permission` read them in full. |
 | `get_leaderboard` | Up to 5 rankings by any statistic at once; without one, the presets and server totals. |
 | `get_recipes` | How to craft anything. |
 | `list_extensions`, `read_extension` | Data other plugins share through WorldAPI; their events come through `get_events` and `wait_for_event` too. |
@@ -84,7 +84,7 @@ Each write can pass the sha256 that `read_file` shows, so it fails if someone ch
 
 ## Java (4 tools, `code`)
 
-These work only when WorldAPI turns scripts on.
+These work only when WorldAPI turns scripts on, and only on Paper: on Fabric and NeoForge they aren't listed.
 
 | Tool | What it does |
 |---|---|

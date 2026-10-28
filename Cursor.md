@@ -3,7 +3,7 @@
 Cursor starts minecraft-mcp with `npx`, so you need Node.js 22 or newer.
 
 1. Create `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for every project.
-2. Put this in it, with your URL, token, and player name:
+2. Put this in it, with your URL, token, and player name. WorldAPI can write it for you: run `/worldapi mcp <name> [group]` in the game, or open its panel at Tokens → New token → AI agent (MCP), and copy the Cursor setup.
 
    ```json
    {

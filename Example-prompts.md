@@ -38,6 +38,30 @@ The agent calls `get_player` for your position and inventory, `get_world` for th
 
 > You're in a birch forest at 210, 71, −340, and night falls in four minutes. You have a wooden axe and six apples. The nearest village is 300 blocks east. Get wood and build a shelter before dark.
 
+## “Post deaths to our Discord, in Russian.” (`admin`)
+
+The agent calls `list_webhooks` with `options` to learn the services and events, then `manage_webhook` with `action` `create`, the `discord` format, your webhook URL, `topics` `["player.death"]`, and `language` `ru`. WorldAPI sends a test message right away.
+
+> Done: deaths go to #server in Russian, and the test message is there. Say “pause the Discord webhook” to stop it for a while.
+
+## “Undo what you just built.” (`admin`)
+
+The agent calls `undo_change` without `id` to list recent changes, finds the box it filled, and calls `undo_change` with its id. Your client asks you to confirm first.
+
+> I put back the 1,200 blocks of change 14, the wall at spawn. Twelve of them a player had broken since, so I left those alone.
+
+## “Look at my wheat farm and tell me what's ready.” (`viewer`)
+
+The agent calls `get_block` with `area` around the farm and reads the map per height, where each crop shows its `age`.
+
+> The farm is 9 by 9 with water in the middle. 52 of 80 wheat plants are fully grown (age 7); the east rows are still young.
+
+## “Why doesn't it work?” (no token needed)
+
+The agent calls `setup_help`, which checks the address, WorldAPI, and the token.
+
+> WorldAPI answers, but it refused your token: it was revoked, expired, or belongs to another server. Run `/worldapi mcp agent viewer` in the game, press the Claude Code button, and paste the command.
+
 ## More to try
 
 - “Who's online and where are they?”
@@ -47,5 +71,7 @@ The agent calls `get_player` for your position and inventory, `get_world` for th
 - “What's the best sword in my chest?”
 - “Set it to morning, clear the weather, and tell everyone the event starts in five minutes.”
 - “Tell me when Steve joins.”
+- “Who wrote about diamonds in chat yesterday?”
+- “What's the exact id of the copper golem statue?”
 
 Next: [Security](Security).

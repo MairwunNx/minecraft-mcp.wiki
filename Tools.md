@@ -1,10 +1,12 @@
 # Tools
 
-minecraft-mcp has 46 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
+minecraft-mcp has 51 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
+
+One tool is always there, even without a token: `setup_help` checks the connection and says what to fix. See [Troubleshooting](Troubleshooting).
 
 Each tool also tells the client whether it only reads, can be repeated safely, or destroys something, so clients like Claude Code can ask you first.
 
-## Look (17 tools)
+## Look (18 tools)
 
 Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coordinates, inventories, chests, and death places also need `players:private`.
 
@@ -12,11 +14,11 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 |---|---|
 | `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, container limits; needs `system:read`). |
 | `list_plugins` | Plugins with their folders and config files. |
-| `get_events` | Recorded events: joins, deaths, advancements, and more; `player.chat` is the chat history (needs `chat:read`). |
+| `get_events` | Recorded events: joins, deaths, advancements, and more; `player.chat` is the chat history (needs `chat:read`). `text` finds events whose data holds some words, chat included, in any language; it needs `players:private`. |
 | `wait_for_event` | Waits for a live event, such as a player joining; console lines too, with `logs:read`. |
 | `get_world` | Every world, or one: time, weather, difficulty, its spawn, the border, game rules. `include` adds rule types and defaults, size on disk, and the server's respawn point. |
 | `locate` | The nearest blocks, biomes, or structures, around a point or a player. |
-| `get_block` | Up to 16 spots at once: type, state, biome, light, a container's slots, a sign's text. Without `y`, the surface of the column. |
+| `get_block` | Up to 16 spots at once: type, state, biome, light, a container's slots, a sign's text. Without `y`, the surface of the column. With `area`, every block in a box: the states with counts, and a map per height for small boxes, so the agent sees a build or a farm before changing it. `spawns` adds where monsters could spawn there. |
 | `list_chunks` | Loaded chunks, sorted by load, or what one chunk holds. |
 | `find_containers` | Chests and barrels nearby, and which of them hold an item. |
 | `get_entity_summary` | Entity counts by type and the busiest chunks first. |
@@ -25,6 +27,7 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `get_player` | One player or up to 10; `include` adds the inventory, ender chest, effects, deaths, sessions, statistics, advancements, and `target`, what the player looks at, and `statistics`, `advancements`, and `permission` read them in full. |
 | `get_leaderboard` | Up to 5 rankings by any statistic at once; without one, the presets and server totals. |
 | `get_recipes` | How to craft anything. |
+| `search_registry` | Exact ids by words: items, blocks, entities, effects, enchantments, biomes, structures, sounds, and more, mods' and data packs' included. |
 | `list_extensions`, `read_extension` | Data other plugins share through WorldAPI; their events come through `get_events` and `wait_for_event` too. |
 
 ## Logs, commands, and configs (4 tools)
@@ -35,12 +38,13 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `search_commands` | `commands:read` or `server:console` | The server's commands with their aliases, the plugin that owns each, its description, and its usage. Searches several words at once, or lists one plugin's. |
 | `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | Folders and the server's and plugins' config files, and files as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs too. |
 
-## World (8 tools, `world:write`)
+## World (9 tools, `world:write`)
 
 | Tool | What it does |
 |---|---|
 | `set_world` | Time, weather, difficulty, PvP, game rules, the world border, the world's own spawn, and the server's respawn point, in one call. |
-| `set_blocks` | Up to 64 single blocks, or a box of them. |
+| `set_blocks` | Up to 64 single blocks, or a box of them. A box answers its change id for `undo_change`. |
+| `undo_change` | Lists the changes made through WorldAPI (blocks and containers, by the agent, the panel, or another token) and takes one back. Players' own changes aren't kept, and the list empties when the server stops. |
 | `force_load_chunk` | Keeps a chunk loaded, or lets it go. |
 | `edit_items` | Gives, sets, takes, or clears items in a chest (or, with `players:write`, a player's inventory and ender chest). |
 | `spawn_entity`, `update_entity`, `remove_entity` | Spawns, changes, and removes entities: one, or many by type and area. |
@@ -73,6 +77,19 @@ Most of them need the player online. `edit_items` works on players too.
 | `save_worlds` | `server:control` | Saves every world. |
 | `restart_server` | `server:control` | Restarts or stops with a countdown and warnings, cancels one, or tells whether one is pending. |
 | `list_tokens`, `get_audit_log` | `tokens:manage` | WorldAPI's tokens with its groups, and what each of them changed. |
+
+## Webhooks (2 tools, `webhooks:manage`)
+
+| Tool | What it does |
+|---|---|
+| `list_webhooks` | The server's webhooks, and with `options` the services, languages, events, and message keys to pick from. |
+| `manage_webhook` | Connects Discord, Slack, Telegram, Microsoft Teams, Google Chat, or a JSON URL: pick events, a language, and your own wording, then test, pause, or delete. For Telegram, write /start to your bot, and the agent finds the chat. |
+
+## Setup (1 tool, no permission)
+
+| Tool | What it does |
+|---|---|
+| `setup_help` | Checks the connection and says what to fix: no singleplayer world open, WorldAPI out of reach or not there, a wrong address, a missing, rejected, or too weak token, or read-only mode. Errors that mean a setup problem point the agent to it. |
 
 ## Configs (1 tool, `files:write`)
 

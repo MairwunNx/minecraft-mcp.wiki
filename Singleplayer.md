@@ -2,7 +2,7 @@
 
 Ask an agent about the world you're playing right now. With [WorldAPI](https://github.com/MairwunNx/minecraft-worldapi)'s Fabric or NeoForge mod in your game, minecraft-mcp needs no address and no token: it finds the open world by itself.
 
-1. Put WorldAPI 4.2.0 or newer in your game's `mods/` folder and open a world. WorldAPI's [Singleplayer](https://github.com/MairwunNx/minecraft-worldapi/wiki/Singleplayer) page has the details.
+1. Put WorldAPI 4.3.0 or newer in your game's `mods/` folder and open a world. WorldAPI's [Singleplayer](https://github.com/MairwunNx/minecraft-worldapi/wiki/Singleplayer) page has the details.
 2. Add minecraft-mcp without `WORLDAPI_URL`:
 
    ```sh

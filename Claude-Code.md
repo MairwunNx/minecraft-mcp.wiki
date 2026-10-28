@@ -2,7 +2,7 @@
 
 Claude Code starts minecraft-mcp with `npx`, so you need Node.js 22 or newer.
 
-1. Add the server. Replace the URL, the token, and the player name with yours:
+1. Add the server. The quickest way: run `/worldapi mcp <name> [group]` in the game, or open WorldAPI's panel at Tokens → New token → AI agent (MCP), and copy the Claude Code command with the token already in it. Or type it yourself, replacing the URL, the token, and the player name with yours:
 
    ```sh
    claude mcp add minecraft \
@@ -12,7 +12,7 @@ Claude Code starts minecraft-mcp with `npx`, so you need Node.js 22 or newer.
      -- npx -y @mairwunnx/minecraft-mcp
    ```
 
-   Add `--scope user` to have it in every project. Leave out `WORLDAPI_TOKEN` to read only what visitors may.
+   Add `--scope user` to have it in every project, or `--scope local` to keep it to this project and out of the repository. Leave out `WORLDAPI_TOKEN` to read only what visitors may.
 2. Start Claude Code and run `/mcp`. You should see `minecraft` connected, with its tools.
 3. Ask “who's online?”.
 

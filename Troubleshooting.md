@@ -1,5 +1,21 @@
 # Troubleshooting
 
+## Ask the agent first
+
+Ask “why doesn't it work?” or “run setup_help”. The `setup_help` tool is always there, even without a token, and errors about the setup point the agent to it. It answers with a state and the steps to fix it:
+
+| State | What it means |
+|---|---|
+| `ready` | WorldAPI answers and the token works. The answer still lists what the token can't do, and whether read-only mode is on. |
+| `no_world` | No `WORLDAPI_URL`, and no singleplayer world with the WorldAPI mod is open. Open one, or set the server's address. |
+| `unreachable` | Nothing answers at `WORLDAPI_URL`: the server is down, WorldAPI didn't load, the port is closed, or the address is wrong. The answer links WorldAPI's downloads in case it isn't installed. |
+| `not_worldapi` | Something answers, but not WorldAPI. The address must end with `/api/v1`, after any proxy prefix. |
+| `no_token` | No `WORLDAPI_TOKEN`, so the agent sees only what visitors may. Make a token: see [Tokens and permissions](Tokens-and-permissions). |
+| `token_rejected` | WorldAPI refused the token: revoked, expired, mistyped, or from another server. Make a new one. |
+| `outdated` | WorldAPI is older than 4.3.0. Update it. |
+
+## Read the log
+
 minecraft-mcp writes its log to stderr. Claude Desktop shows it in its MCP logs, Claude Code under `/mcp`, and a terminal right under the command. Start there.
 
 ## The server doesn't start
@@ -21,11 +37,11 @@ Without `WORLDAPI_URL`, minecraft-mcp looks for a singleplayer world with the Wo
 
 ## Many tools fail
 
-**“WorldAPI x.y.z is older than 4.2.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 4.2's endpoints.
+**“WorldAPI x.y.z is older than 4.3.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 4.3's endpoints.
 
 ## A tool returns an error
 
-Errors carry WorldAPI's own code, such as `player_offline: …`, or `http_<status>` when WorldAPI sent none. Most player tools need the player online. An error about the token means it's wrong, expired, or lacks the permission.
+Errors carry WorldAPI's own code, such as `player_offline: …`, or `http_<status>` when WorldAPI sent none. Most player tools need the player online. An error about the connection or the token ends with a hint to call `setup_help`, which says what to fix.
 
 ## A config change didn't stick
 

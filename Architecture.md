@@ -1,6 +1,6 @@
 # Architecture
 
-minecraft-mcp sits between an MCP client and WorldAPI. The client talks MCP over stdio or Streamable HTTP; minecraft-mcp turns each tool call into a WorldAPI REST call and listens to WorldAPI's WebSocket for live events.
+minecraft-mcp sits between an MCP client and WorldAPI. The client talks MCP over stdio or Streamable HTTP, and minecraft-mcp turns each tool call into a WorldAPI REST call and listens to WorldAPI's WebSocket for live events.
 
 ## Code map
 
@@ -9,14 +9,14 @@ minecraft-mcp sits between an MCP client and WorldAPI. The client talks MCP over
 | `src/index.ts` | Flags and transport: stdio, or Streamable HTTP at `/mcp` with a bearer token. |
 | `src/config.ts` | Reads the environment and blanks the token out of any text. |
 | `src/server.ts` | Builds the MCP server: tools, resources, prompts, and the instructions the agent reads first. |
-| `src/tool.ts` | Registers a tool with the permission it needs and its MCP annotations; `untrusted` tools fence game text as data. |
+| `src/tool.ts` | Registers a tool with the permission it needs and its MCP annotations. `untrusted` tools fence game text as data. |
 | `src/tools/` | One file per group: server, worlds, blocks, entities, players, stats, files, scripts, extensions. |
-| `src/scopes.ts` | WorldAPI's permissions; asks the WebSocket hello which ones the token has. |
+| `src/scopes.ts` | WorldAPI's permissions, and asks the WebSocket hello which ones the token has. |
 | `src/events.ts` | The live event feed behind the events and console resources. |
 | `src/resources.ts`, `src/prompts.ts` | MCP resources and prompts. |
 | `src/client.ts` | The typed WorldAPI client and its errors. |
 | `src/version.ts` | This package's version and `MIN_WORLDAPI`, the oldest WorldAPI it supports. |
-| `src/generated/worldapi.ts` | Types generated from `openapi/worldapi.json`; never edit by hand. |
+| `src/generated/worldapi.ts` | Types generated from `openapi/worldapi.json`. Never edit by hand. |
 | `manifest.json` | The Claude Desktop bundle's manifest. |
 | `server.json` | The MCP Registry entry. |
 

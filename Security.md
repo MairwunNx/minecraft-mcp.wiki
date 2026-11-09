@@ -22,11 +22,11 @@ minecraft-mcp never prints the WorldAPI token and blanks it out of any error. Ov
 
 Over `--http`, the server refuses to listen beyond `localhost` without `MCP_HTTP_TOKEN`. Put HTTPS in front of it before it leaves your network.
 
-Without `MCP_HTTP_TOKEN`, it also answers only requests whose `Host` and `Origin` name this machine (`localhost`, `127.0.0.1`, or `[::1]`). A web page that points its own domain at your machine, a trick called DNS rebinding, gets 403 instead of your tools. A reverse proxy in front of a token-less server must keep `Host` as `localhost`; with `MCP_HTTP_TOKEN` this check is off.
+Without `MCP_HTTP_TOKEN`, it also answers only requests whose `Host` and `Origin` name this machine (`localhost`, `127.0.0.1`, or `[::1]`). A web page that points its own domain at your machine, a trick called DNS rebinding, gets 403 instead of your tools. A reverse proxy in front of a token-less server must keep `Host` as `localhost`. With `MCP_HTTP_TOKEN` this check is off.
 
 ## Config writes are opt-in
 
-- Changing files needs `files:write`, which only WorldAPI's `owner` group has; `admin` doesn't include it.
+- Changing files needs `files:write`, which only WorldAPI's `owner` group has. `admin` doesn't include it.
 - WorldAPI keeps the previous version of every file it changes.
 - WorldAPI refuses to touch logs and the lists the server keeps in memory, and never shows its own config, keys, or databases.
 - A write can pass the file's sha256, so it fails if someone changed the file meanwhile.

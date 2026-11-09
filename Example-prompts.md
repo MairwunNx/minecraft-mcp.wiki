@@ -54,7 +54,7 @@ The agent calls `undo_change` without `id` to list recent changes, finds the box
 
 The agent calls `get_block` with `area` around the farm and reads the map per height, where each crop shows its `age`.
 
-> The farm is 9 by 9 with water in the middle. 52 of 80 wheat plants are fully grown (age 7); the east rows are still young.
+> The farm is 9 by 9 with water in the middle. 52 of 80 wheat plants are fully grown (age 7), but the east rows are still young.
 
 ## “Why doesn't it work?” (no token needed)
 

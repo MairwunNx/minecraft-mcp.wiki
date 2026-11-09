@@ -12,10 +12,10 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 
 | Tool | What it does |
 |---|---|
-| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, container limits; needs `system:read`). |
+| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, and container limits, which need `system:read`). |
 | `list_plugins` | Plugins with their folders and config files. |
-| `get_events` | Recorded events: joins, deaths, advancements, and more; `player.chat` is the chat history (needs `chat:read`). `text` finds events whose data holds some words, chat included, in any language; it needs `players:private`. |
-| `wait_for_event` | Waits for a live event, such as a player joining; console lines too, with `logs:read`. |
+| `get_events` | Recorded events: joins, deaths, advancements, and more. `player.chat` is the chat history (needs `chat:read`). `text` finds events whose data holds some words, chat included, in any language, and needs `players:private`. |
+| `wait_for_event` | Waits for a live event, such as a player joining. With `logs:read`, console lines too. |
 | `get_world` | Every world, or one: time, weather, difficulty, its spawn, the border, game rules. `include` adds rule types and defaults, size on disk, and the server's respawn point. |
 | `locate` | The nearest blocks, biomes, or structures, around a point or a player. |
 | `get_block` | Up to 16 spots at once: type, state, biome, light, a container's slots, a sign's text. Without `y`, the surface of the column. With `area`, every block in a box: the states with counts, and a map per height for small boxes, so the agent sees a build or a farm before changing it. `spawns` adds where monsters could spawn there. |
@@ -24,11 +24,11 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `get_entity_summary` | Entity counts by type and the busiest chunks first. |
 | `list_entities` | Mobs and items one by one, or one entity in detail with villager trades, leashes, and spawn reasons. |
 | `list_players` | Everyone who ever played, or who's on now with their state. |
-| `get_player` | One player or up to 10; `include` adds the inventory, ender chest, effects, deaths, sessions, statistics, advancements, and `target`, what the player looks at, and `statistics`, `advancements`, and `permission` read them in full. |
-| `get_leaderboard` | Up to 5 rankings by any statistic at once; without one, the presets and server totals. |
+| `get_player` | One player or up to 10. `include` adds the inventory, ender chest, effects, deaths, sessions, statistics, advancements, and `target`, what the player looks at, and `statistics`, `advancements`, and `permission` read them in full. |
+| `get_leaderboard` | Up to 5 rankings by any statistic at once. Without one, the presets and server totals. |
 | `get_recipes` | How to craft anything. |
 | `search_registry` | Exact ids by words: items, blocks, entities, effects, enchantments, biomes, structures, sounds, and more, mods' and data packs' included. |
-| `list_extensions`, `read_extension` | Data other plugins share through WorldAPI; their events come through `get_events` and `wait_for_event` too. |
+| `list_extensions`, `read_extension` | Data other plugins share through WorldAPI. Their events come through `get_events` and `wait_for_event` too. |
 
 ## Logs, commands, and configs (4 tools)
 
@@ -120,7 +120,7 @@ minecraft-mcp 4.0 folded 31 tools into others. If a prompt of yours names an old
 | `get_chat` | `get_events` with `types: ["player.chat"]` |
 | `list_worlds`, `get_spawn` | `get_world` without `world`, and with `include: ["respawn"]` |
 | `set_spawn`, `set_gamerule`, `set_world_border` | `set_world` with `respawn`, `rules`, `border` |
-| `get_biome`, `get_highest_block` | `get_block` (it names the biome; leave out `y` for the surface) |
+| `get_biome`, `get_highest_block` | `get_block` (it names the biome, and leaving out `y` reads the surface) |
 | `get_chunk` | `list_chunks` with `chunk` |
 | `set_block`, `fill_blocks` | `set_blocks` with `blocks` or `box` |
 | `give_item`, `edit_inventory`, `edit_container` | `edit_items` with `player` or `block` |

@@ -26,14 +26,14 @@ minecraft-mcp writes its log to stderr. Claude Desktop shows it in its MCP logs,
 
 ## “No Minecraft world with WorldAPI is open”
 
-Without `WORLDAPI_URL`, minecraft-mcp looks for a singleplayer world with the WorldAPI mod. Open a world in the game; the next call reaches it. For a server, set `WORLDAPI_URL`. See [Singleplayer](Singleplayer).
+Without `WORLDAPI_URL`, minecraft-mcp looks for a singleplayer world with the WorldAPI mod. Open a world in the game, and the next call reaches it. For a server, set `WORLDAPI_URL`. See [Singleplayer](Singleplayer).
 
 ## The agent has fewer tools than expected
 
 1. Read the start line in the log: `WorldAPI <version> at <url>; permissions: …`. It lists what the token got.
 2. **“Couldn't read the token's permissions over the WebSocket”**: minecraft-mcp couldn't reach `<url>/ws`, or WorldAPI refused the token. It then assumes what anonymous clients get. Check that your proxy forwards WebSockets and that the token is right.
 3. **“read-only”** at the end of the start line: `WORLDAPI_READ_ONLY` is on, so every tool that changes something is hidden.
-4. Otherwise the token lacks the permission. [Tools](Tools) names the permission each tool needs; [Tokens and permissions](Tokens-and-permissions) says how to make a bigger token.
+4. Otherwise the token lacks the permission. [Tools](Tools) names the permission each tool needs. [Tokens and permissions](Tokens-and-permissions) says how to make a bigger token.
 
 ## Many tools fail
 
@@ -49,6 +49,6 @@ The server reads most configs only at start, so restart it or reload the plugin.
 
 ## Java tools are missing
 
-They need the `code` permission and WorldAPI's scripts turned on in its config. `admin` doesn't include `code`; only `owner` does.
+They need the `code` permission and WorldAPI's scripts turned on in its config. `admin` doesn't include `code`: only `owner` does.
 
 Still stuck? [Open an issue](https://github.com/MairwunNx/minecraft-mcp/issues) with the start line from the log. Leave the token out.

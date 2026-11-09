@@ -35,7 +35,7 @@ For a public bot, a token without `players:private` hides coordinates, inventori
 
 All permissions: `server:read`, `players:read`, `players:private`, `events:read`, `chat:read`, `logs:read`, `system:read`, `world:write`, `players:write`, `players:moderate`, `server:console`, `commands:read`, `server:control`, `files:read`, `files:write`, `tokens:manage`, `webhooks:manage`, `code`.
 
-`commands:read` (WorldAPI 4.1) reads the command catalog for `search_commands`; a token with `server:console` reads it too. `webhooks:manage` (WorldAPI 4.3) connects the server to Discord, Slack, Telegram, Teams, or Google Chat through `list_webhooks` and `manage_webhook`. WorldAPI 4.3 gives `webhooks:manage` to unchanged `admin` and `owner` groups on its own; a server that changed its groups adds these where it wants them.
+`commands:read` (WorldAPI 4.1) reads the command catalog for `search_commands`, and a token with `server:console` reads it too. `webhooks:manage` (WorldAPI 4.3) connects the server to Discord, Slack, Telegram, Teams, or Google Chat through `list_webhooks` and `manage_webhook`. WorldAPI 4.3 gives `webhooks:manage` to unchanged `admin` and `owner` groups on its own. A server that changed its groups adds these where it wants them.
 
 Without a token, the agent gets what WorldAPI's config lets anonymous visitors read: at most `server:read`, `players:read`, and `events:read`.
 

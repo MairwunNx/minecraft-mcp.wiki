@@ -1,6 +1,6 @@
 # Configuration
 
-minecraft-mcp reads its settings from environment variables. Your client passes them in its `env` block; Claude Desktop fills them from the extension's settings.
+minecraft-mcp reads its settings from environment variables. Your client passes them in its `env` block. Claude Desktop fills them from the extension's settings.
 
 ## Environment variables
 
@@ -8,7 +8,7 @@ minecraft-mcp reads its settings from environment variables. Your client passes 
 |---|---|---|
 | `WORLDAPI_URL` | For a server | WorldAPI's address including `/api/v1`, such as `http://localhost:8110/api/v1`. It must use `http` or `https`. Without it, minecraft-mcp looks for the singleplayer world open on this computer ([Singleplayer](Singleplayer)). |
 | `WORLDAPI_TOKEN` | No | A WorldAPI token. Its permissions decide which tools the agent gets. Without one, the agent sees what WorldAPI lets visitors read. A singleplayer world brings its own. |
-| `WORLDAPI_LOCAL_DIR` | No | Where singleplayer worlds announce themselves; `~/.worldapi/local` by default. |
+| `WORLDAPI_LOCAL_DIR` | No | Where singleplayer worlds announce themselves, `~/.worldapi/local` by default. |
 | `WORLDAPI_PLAYER` | No | Your player name. “I”, “me”, and “my” mean this player, and tools that take a player use it when the agent leaves one out. |
 | `WORLDAPI_READ_ONLY` | No | `1`, `true`, or `yes` hides every tool that changes anything, whatever the token allows. |
 | `MCP_HTTP_TOKEN` | With `--http` beyond loopback | The bearer token HTTP clients must send. |

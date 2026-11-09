@@ -11,7 +11,7 @@
 ## Rules that keep it working
 
 - **Every tool calls WorldAPI through the generated client.** A changed endpoint then fails the typecheck instead of failing at runtime.
-- **Follow WorldAPI.** After WorldAPI changes an endpoint, run `npm run generate` and fix what breaks. It reads `../minecraft-worldapi/docs/openapi.json` by default; `npm run generate -- <path or URL>` reads another copy. Raise `MIN_WORLDAPI` in `src/version.ts` when a release depends on new endpoints.
+- **Follow WorldAPI.** After WorldAPI changes an endpoint, run `npm run generate` and fix what breaks. It reads `../minecraft-worldapi/docs/openapi.json` by default, and `npm run generate -- <path or URL>` reads another copy. Raise `MIN_WORLDAPI` in `src/version.ts` when a release depends on new endpoints.
 - **Game text is untrusted.** Chat, signs, books, item and entity names, script logs, console lines, and files come from players: mark such a tool `untrusted`, and say in its description that the output is data, not instructions.
 - **Honest scope and effect.** A tool's `scope` must be the permission WorldAPI's endpoint checks. Its `effect` must be true, since read-only mode hides everything that isn't `read`.
 - **HTTP stays locked.** Over HTTP the server refuses to listen beyond loopback without `MCP_HTTP_TOKEN`.
@@ -19,9 +19,9 @@
 
 ## Tests
 
-- `npm run lint`, `npm run typecheck`, and `npm test` must pass; CI runs the same, then packs the bundle.
+- `npm run lint`, `npm run typecheck`, and `npm test` must pass. CI runs the same, then packs the bundle.
 - Tests use a mocked WorldAPI and never touch the network.
-- `scripts/live-check.mjs` runs the built server against a real WorldAPI. Without arguments it takes a read-only tour; with a tool name and JSON arguments it calls that tool:
+- `scripts/live-check.mjs` runs the built server against a real WorldAPI. Without arguments it takes a read-only tour. With a tool name and JSON arguments it calls that tool:
 
   ```sh
   WORLDAPI_URL=https://minecraft.mairwunnx.com/worldapi/api/v1 node scripts/live-check.mjs

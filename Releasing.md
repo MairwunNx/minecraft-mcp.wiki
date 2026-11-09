@@ -31,4 +31,4 @@ A release goes to three places: a GitHub release with the Claude Desktop bundle,
 
 ## When the registry step fails
 
-Publish by hand: stamp `server.json` with the version, then run `mcp-publisher login dns --domain mairwunnx.com --private-key <hex>` and `mcp-publisher publish`. Never delete or re-tag a published release; finish a half-failed one by hand.
+Publish by hand: stamp `server.json` with the version, then run `mcp-publisher login dns --domain mairwunnx.com --private-key <hex>` and `mcp-publisher publish`. Never delete or re-tag a published release. Finish a half-failed one by hand.

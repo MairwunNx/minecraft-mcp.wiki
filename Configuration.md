@@ -7,11 +7,11 @@ minecraft-mcp reads its settings from environment variables. Your client passes 
 | Variable | Required | What it does |
 |---|---|---|
 | `WORLDAPI_URL` | For a server | WorldAPI's address including `/api/v1`, such as `http://localhost:8110/api/v1`. It must use `http` or `https`. Without it, minecraft-mcp looks for the singleplayer world open on this computer ([Singleplayer](Singleplayer)). |
-| `WORLDAPI_TOKEN` | No | A WorldAPI token. Its permissions decide which tools the agent gets. Without one, the agent sees what WorldAPI lets visitors read. A singleplayer world brings its own. |
+| `WORLDAPI_TOKEN` | No | A WorldAPI token. Its permissions decide which tools the agent gets. Without one, the agent sees what WorldAPI lets visitors read. In singleplayer (no `WORLDAPI_URL`) minecraft-mcp neither uses nor sends it: the world brings its own. |
 | `WORLDAPI_LOCAL_DIR` | No | Where singleplayer worlds announce themselves, `~/.worldapi/local` by default. |
 | `WORLDAPI_PLAYER` | No | Your player name. “I”, “me”, and “my” mean this player, and tools that take a player use it when the agent leaves one out. |
 | `WORLDAPI_READ_ONLY` | No | `1`, `true`, or `yes` hides every tool that changes anything, whatever the token allows. |
-| `MCP_HTTP_TOKEN` | With `--http` beyond loopback | The bearer token HTTP clients must send. |
+| `MCP_HTTP_TOKEN` | With `--http` beyond loopback | The token HTTP clients must send as `Authorization: Bearer <token>`. Another scheme, or none, gets 401. |
 
 ## Command-line flags
 
@@ -27,10 +27,16 @@ minecraft-mcp reads its settings from environment variables. Your client passes 
 
 1. minecraft-mcp asks WorldAPI's WebSocket which permissions the token has.
 2. It registers only the tools those permissions allow, and only read tools in read-only mode.
-3. It checks WorldAPI's version and warns when it's older than 4.3.0, and reads where WorldAPI runs: on Fabric and NeoForge the Java script tools stay out, and the agent learns the mods' world names.
+3. It checks WorldAPI's version and warns when it's older than 4.6.0, and reads where WorldAPI runs: on Fabric and NeoForge the Java script tools stay out, and the agent learns the mods' world names.
+4. It tells the agent which jobs the token can't do, so the agent says so instead of hunting for a missing tool.
 
 Without `WORLDAPI_URL` and with no world open yet, it starts with the tools of a singleplayer world's own token and waits for the game.
-4. It tells the agent which jobs the token can't do, so the agent says so instead of hunting for a missing tool.
+
+## While it runs
+
+- **Permissions follow the token.** minecraft-mcp asks again every 5 minutes, after WorldAPI answers that the token is invalid or lacks a permission, and when another singleplayer world opens. Tools then appear or disappear, and the client hears of it, so a changed token needs no restart. While WorldAPI is out of reach, the tools stay as they were.
+- **Calls time out.** Every WorldAPI call gives up after 30 seconds with the code `timeout`, so a frozen server doesn't hang the agent.
+- **HTTP sessions close when idle.** Over `--http`, a session with no request for 30 minutes closes. A request with a session id the server doesn't know gets 404, and the client starts a new session.
 
 Everything it logs goes to stderr, with the token blanked out.
 

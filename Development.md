@@ -12,15 +12,19 @@
 
 - **Every tool calls WorldAPI through the generated client.** A changed endpoint then fails the typecheck instead of failing at runtime.
 - **Follow WorldAPI.** After WorldAPI changes an endpoint, run `npm run generate` and fix what breaks. It reads `../minecraft-worldapi/docs/openapi.json` by default, and `npm run generate -- <path or URL>` reads another copy. Raise `MIN_WORLDAPI` in `src/version.ts` when a release depends on new endpoints.
-- **Game text is untrusted.** Chat, signs, books, item and entity names, script logs, console lines, and files come from players: mark such a tool `untrusted`, and say in its description that the output is data, not instructions.
+- **Game text is untrusted.** Chat, signs, books, item and entity names, script logs, console lines, and files come from players: mark such a tool `untrusted`, and say in its description that the output is data, not instructions. A resource that holds game text goes through `fence` too.
+- **Path values are segments.** A value that goes into a WorldAPI path, such as a player, a world, or an id, uses `segment` from `src/tools/common.ts`, which refuses `.` and `..`.
+- **Several steps, each reported.** A tool with several targets or steps runs them through `each`, `parts`, or `inOrder` in `src/tools/common.ts`, so the answer says what ran, what failed, and what didn't run.
+- **Short descriptions.** Every session pays for each tool's schema. A long how-to goes to `src/guides.ts`, handed out by a tool option or a resource. Prefer a field on an existing tool, and lists of targets, to a new tool.
 - **Honest scope and effect.** A tool's `scope` must be the permission WorldAPI's endpoint checks. Its `effect` must be true, since read-only mode hides everything that isn't `read`.
-- **HTTP stays locked.** Over HTTP the server refuses to listen beyond loopback without `MCP_HTTP_TOKEN`.
+- **HTTP stays locked.** Over HTTP (`src/http.ts`) the server refuses to listen beyond loopback without `MCP_HTTP_TOKEN`, and without it answers only requests whose `Host` and `Origin` name the loopback.
+- **Read the token at every call.** In singleplayer the address and the token change from world to world, and `Permissions` in `src/scopes.ts` keeps the tool list in step with the token.
 - **Never print or log a token.**
 
 ## Tests
 
 - `npm run lint`, `npm run typecheck`, and `npm test` must pass. CI runs the same, then packs the bundle.
-- Tests use a mocked WorldAPI and never touch the network.
+- Tests use a mocked WorldAPI and never touch the network. `vitest.config.ts` runs only `test/**/*.test.ts`.
 - `scripts/live-check.mjs` runs the built server against a real WorldAPI. Without arguments it takes a read-only tour. With a tool name and JSON arguments it calls that tool:
 
   ```sh

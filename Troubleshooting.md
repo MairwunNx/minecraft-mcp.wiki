@@ -12,7 +12,7 @@ Ask “why doesn't it work?” or “run setup_help”. The `setup_help` tool is
 | `not_worldapi` | Something answers, but not WorldAPI. The address must end with `/api/v1`, after any proxy prefix. |
 | `no_token` | No `WORLDAPI_TOKEN`, so the agent sees only what visitors may. Make a token: see [Tokens and permissions](Tokens-and-permissions). |
 | `token_rejected` | WorldAPI refused the token: revoked, expired, mistyped, or from another server. Make a new one. |
-| `outdated` | WorldAPI is older than 4.3.0. Update it. |
+| `outdated` | WorldAPI is older than 4.6.0. Update it. |
 
 ## Read the log
 
@@ -30,18 +30,28 @@ Without `WORLDAPI_URL`, minecraft-mcp looks for a singleplayer world with the Wo
 
 ## The agent has fewer tools than expected
 
-1. Read the start line in the log: `WorldAPI <version> at <url>; permissions: …`. It lists what the token got.
+1. Read the start line in the log: `WorldAPI <version> on <platform> at <url>; permissions: …`. It lists what the token got.
 2. **“Couldn't read the token's permissions over the WebSocket”**: minecraft-mcp couldn't reach `<url>/ws`, or WorldAPI refused the token. It then assumes what anonymous clients get. Check that your proxy forwards WebSockets and that the token is right.
 3. **“read-only”** at the end of the start line: `WORLDAPI_READ_ONLY` is on, so every tool that changes something is hidden.
-4. Otherwise the token lacks the permission. [Tools](Tools) names the permission each tool needs. [Tokens and permissions](Tokens-and-permissions) says how to make a bigger token.
+4. **“Permissions changed: …”** later in the log: minecraft-mcp noticed a changed token and updated the tools. It asks again every 5 minutes and after an error about the token, so a new token needs no restart. If your client still shows the old list, start a new chat.
+5. Otherwise the token lacks the permission. [Tools](Tools) names the permission each tool needs. [Tokens and permissions](Tokens-and-permissions) says how to make a bigger token.
 
 ## Many tools fail
 
-**“WorldAPI x.y.z is older than 4.3.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 4.3's endpoints.
+**“WorldAPI x.y.z is older than 4.6.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 4.6's endpoints.
 
 ## A tool returns an error
 
 Errors carry WorldAPI's own code, such as `player_offline: …`, or `http_<status>` when WorldAPI sent none. Most player tools need the player online. An error about the connection or the token ends with a hint to call `setup_help`, which says what to fix.
+
+- **`timeout`**: WorldAPI didn't answer within 30 seconds. The server may be busy, frozen, or saving a large world. Try again, and check its TPS with `get_server_status`.
+- **Part of a call failed**: a tool with several steps answers what ran, what failed and why, and what didn't run. Fix the failed step and repeat only that and what didn't run.
+
+## HTTP clients get 404 or 401
+
+- **404 with “Session not found”**: the server restarted, or the session sat idle for 30 minutes and closed. Most clients start a new session on their own. Otherwise reconnect.
+- **404 on another path**: only `/mcp` answers.
+- **401**: with `MCP_HTTP_TOKEN` set, clients must send `Authorization: Bearer <token>` with exactly that token.
 
 ## A config change didn't stick
 

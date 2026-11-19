@@ -2,6 +2,8 @@
 
 The WorldAPI token is the limit: the agent sees only the tools the token's permissions allow. Give it the narrowest group that does the job. A smaller token also means a shorter tool list and faster answers.
 
+minecraft-mcp reads the token's permissions again while it runs: every 5 minutes, after WorldAPI answers that the token is invalid or lacks a permission, and when you open another singleplayer world. When they change, tools appear or disappear on their own, so a token you changed in WorldAPI's panel needs no restart.
+
 ## Make a token
 
 WorldAPI 4.3 makes a token for an AI agent together with its setup, ready to paste into Claude Code, Claude Desktop, Codex, Cursor, or OpenCode:
@@ -18,9 +20,9 @@ A plain token works too: run `/worldapi token create agent`, click the groups yo
 | You want | Group | The agent can |
 |---|---|---|
 | Chat about the server, help new players, explore the API | `viewer` | Look: players, worlds, chests, stats, events, chat. 19 tools, none of them change anything. |
-| Moderate | `moderator` | Also read the logs, look up commands, kick, ban, whitelist, teleport, and give items. 31 tools. |
-| Run the server | `admin` | Everything but files and Java: the world, the console, restarts, tokens, webhooks. |
-| Edit configs | `owner` | Also change files and run Java. Treat it like SSH access, and give it only for that session. |
+| Moderate | `moderator` | Also read the logs, look up commands, kick, ban, whitelist, teleport, give items, and call plugins' actions. 32 tools. |
+| Run the server | `admin` | Everything but files and Java: the world, the console, restarts, tokens, webhooks. 45 tools. |
+| Edit configs | `owner` | Also change files and run Java: all 50 tools. Treat it like SSH access, and give it only for that session. |
 
 For a public bot, a token without `players:private` hides coordinates, inventories, and chests.
 

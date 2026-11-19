@@ -1,10 +1,12 @@
 # Tools
 
-minecraft-mcp has 51 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
+minecraft-mcp has 50 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
 
 One tool is always there, even without a token: `setup_help` checks the connection and says what to fix. See [Troubleshooting](Troubleshooting).
 
 Each tool also tells the client whether it only reads, can be repeated safely, or destroys something, so clients like Claude Code can ask you first.
+
+A tool with several targets or steps answers each one on its own. When a step fails, the answer says what ran, what failed and why, and what didn't run, so the agent never repeats a step that worked.
 
 ## Look (18 tools)
 
@@ -12,10 +14,10 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 
 | Tool | What it does |
 |---|---|
-| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, and container limits, which need `system:read`). |
+| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, and container limits, which need `system:read`), and `restart`, a pending restart or stop. |
 | `list_plugins` | Plugins with their folders and config files. |
 | `get_events` | Recorded events: joins, deaths, advancements, and more. `player.chat` is the chat history (needs `chat:read`). `text` finds events whose data holds some words, chat included, in any language, and needs `players:private`. |
-| `wait_for_event` | Waits for a live event, such as a player joining. With `logs:read`, console lines too. |
+| `wait_for_event` | Waits for a live event, such as a player joining: 50 seconds by default, up to 300 if your client allows it. With `logs:read`, console lines too. Cancelling the call stops the wait. |
 | `get_world` | Every world, or one: time, weather, difficulty, its spawn, the border, game rules. `include` adds rule types and defaults, size on disk, and the server's respawn point. |
 | `locate` | The nearest blocks, biomes, or structures, around a point or a player. |
 | `get_block` | Up to 16 spots at once: type, state, biome, light, a container's slots, a sign's text. Without `y`, the surface of the column. With `area`, every block in a box: the states with counts, and a map per height for small boxes, so the agent sees a build or a farm before changing it. `spawns` adds where monsters could spawn there. |
@@ -28,7 +30,7 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `get_leaderboard` | Up to 5 rankings by any statistic at once. Without one, the presets and server totals. |
 | `get_recipes` | How to craft anything. |
 | `search_registry` | Exact ids by words: items, blocks, entities, effects, enchantments, biomes, structures, sounds, and more, mods' and data packs' included. |
-| `list_extensions`, `read_extension` | Data other plugins share through WorldAPI. Their events come through `get_events` and `wait_for_event` too. |
+| `list_extensions`, `read_extension` | Data other plugins share through WorldAPI: each resource with its parameters and the shape of its answer, and each action with the permission and body it needs. Their events come through `get_events` and `wait_for_event` too. |
 
 ## Logs, commands, and configs (4 tools)
 
@@ -38,14 +40,13 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 | `search_commands` | `commands:read` or `server:console` | The server's commands with their aliases, the plugin that owns each, its description, and its usage. Searches several words at once, or lists one plugin's. |
 | `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | Folders and the server's and plugins' config files, and files as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs too. |
 
-## World (9 tools, `world:write`)
+## World (8 tools, `world:write`)
 
 | Tool | What it does |
 |---|---|
-| `set_world` | Time, weather, difficulty, PvP, game rules, the world border, the world's own spawn, and the server's respawn point, in one call. |
+| `set_world` | Time, weather, difficulty, PvP, game rules, the world border, the world's own spawn, the server's respawn point, and up to 64 force-loaded `chunks`, so farms run with nobody near, in one call. |
 | `set_blocks` | Up to 64 single blocks, or a box of them. A box answers its change id for `undo_change`. |
 | `undo_change` | Lists the changes made through WorldAPI (blocks and containers, by the agent, the panel, or another token) and takes one back. Players' own changes aren't kept, and the list empties when the server stops. |
-| `force_load_chunk` | Keeps a chunk loaded, or lets it go. |
 | `edit_items` | Gives, sets, takes, or clears items in a chest (or, with `players:write`, a player's inventory and ender chest). |
 | `spawn_entity`, `update_entity`, `remove_entity` | Spawns, changes, and removes entities: one, or many by type and area. |
 | `world_effect` | Lightning, explosions, sounds, particles. |
@@ -56,7 +57,7 @@ Most of them need the player online. `edit_items` works on players too.
 
 | Tool | What it does |
 |---|---|
-| `teleport_player` | Moves a player to coordinates, another player, or a world's spawn. |
+| `teleport_player` | Moves one player, or up to 50 with `players`, to coordinates, another player, or a world's spawn. |
 | `set_player_property` | Game mode, health, food, experience, flight, speed, display name, and more. |
 | `send_message` | A chat message, title, or action bar text to some players (with a sound, if you like) or to everyone. |
 | `set_effects` | Adds or removes potion effects. |
@@ -69,20 +70,26 @@ Most of them need the player online. `edit_items` works on players too.
 | `get_access` | The whitelist, operators, and bans. |
 | `manage_access` | The whitelist, operators, bans and pardons of players and IPs, and kicks, in one call. Operators need `server:console` too. |
 
-## Server (5 tools)
+## Server (4 tools)
 
 | Tool | Permission | What it does |
 |---|---|---|
 | `run_command` | `server:console` | Runs up to 16 console commands in order and returns each one's output. The console may run anything, so this changes the world like an operator would. Every command lands in the audit log. |
 | `save_worlds` | `server:control` | Saves every world. |
-| `restart_server` | `server:control` | Restarts or stops with a countdown and warnings, cancels one, or tells whether one is pending. |
-| `list_tokens`, `get_audit_log` | `tokens:manage` | WorldAPI's tokens with its groups, and what each of them changed. |
+| `restart_server` | `server:control` | Restarts or stops with a countdown and warnings, or cancels one. `get_server_status` with `include: ["restart"]` shows a pending one. |
+| `list_tokens` | `tokens:manage` | WorldAPI's tokens with its groups, or with `audit`, what each token changed. |
+
+## Plugins' actions (1 tool)
+
+| Tool | Permission | What it does |
+|---|---|---|
+| `call_extension` | Any of `world:write`, `players:write`, `players:moderate`, `server:control`, or `server:console` | Does what a plugin offers through WorldAPI, like spawning a boss or ending a player's AFK. `list_extensions` names each action with the permission it needs, and WorldAPI checks it. Needs WorldAPI 4.6.0. |
 
 ## Webhooks (2 tools, `webhooks:manage`)
 
 | Tool | What it does |
 |---|---|
-| `list_webhooks` | The server's webhooks, and with `options` the services, languages, events, and message keys to pick from. |
+| `list_webhooks` | The server's webhooks, and with `options` the services, languages, events, and message keys to pick from, and a `guide` to getting each service's URL or bot token. |
 | `manage_webhook` | Connects Discord, Slack, Telegram, Microsoft Teams, Google Chat, or a JSON URL: pick events, a language, and your own wording, then test, pause, or delete. For Telegram, write /start to your bot, and the agent finds the chat. |
 
 ## Setup (1 tool, no permission)
@@ -109,6 +116,16 @@ These work only when WorldAPI turns scripts on, and only on Paper: on Fabric and
 | `load_java_script` | Loads a script that stays and reacts to events. |
 | `list_java_scripts` | Loaded scripts, or one script's source with its latest log lines and errors. |
 | `unload_java_script` | Unloads a script. |
+
+## Tools from before 5.0
+
+minecraft-mcp 5.0 folded 3 tools into others:
+
+| Old tool | Now |
+|---|---|
+| `get_audit_log` | `list_tokens` with `audit`, which takes `actor`, `limit`, and `cursor` |
+| `force_load_chunk` | `set_world` with `chunks`, a list of `{ x, z, forceLoaded }` (`chunkX` and `chunkZ` are `x` and `z`) |
+| `restart_server` with `action: "status"` | `get_server_status` with `include: ["restart"]` |
 
 ## Tools from before 4.0
 
@@ -149,6 +166,8 @@ Ready-made jobs your client may show as slash commands:
 
 ## Resources
 
+Resources that hold game text come fenced as data, like the tools that read it.
+
 | Resource | What it holds |
 |---|---|
 | `worldapi://server/status` | Version, players online, uptime, and TPS. |
@@ -156,5 +175,6 @@ Ready-made jobs your client may show as slash commands:
 | `worldapi://events/recent` | Recent events, live when the feed runs. |
 | `worldapi://server/console` | The newest console lines, with `logs:read`. |
 | `worldapi://openapi` | WorldAPI's OpenAPI document, every endpoint. |
+| `worldapi://guide/webhooks` | How to get each service's webhook URL or bot token, with `webhooks:manage`. |
 
 Next: [Example prompts](Example-prompts).

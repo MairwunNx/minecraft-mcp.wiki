@@ -2,7 +2,7 @@
 
 Ask an agent about the world you're playing right now. With [WorldAPI](https://github.com/MairwunNx/minecraft-worldapi)'s Fabric or NeoForge mod in your game, minecraft-mcp needs no address and no token: it finds the open world by itself.
 
-1. Put WorldAPI 4.3.0 or newer in your game's `mods/` folder and open a world. WorldAPI's [Singleplayer](https://github.com/MairwunNx/minecraft-worldapi/wiki/Singleplayer) page has the details.
+1. Put WorldAPI 4.6.0 or newer in your game's `mods/` folder and open a world. WorldAPI's [Singleplayer](https://github.com/MairwunNx/minecraft-worldapi/wiki/Singleplayer) page has the details.
 2. Add minecraft-mcp without `WORLDAPI_URL`:
 
    ```sh
@@ -14,7 +14,7 @@ Ask an agent about the world you're playing right now. With [WorldAPI](https://g
 
 ## How it finds the game
 
-While a world is open, WorldAPI writes `~/.worldapi/local/<port>.json` with its address and token, readable by you only. minecraft-mcp reads that folder on every call and takes the world opened last whose game still runs. So it follows you when you leave one world and open another, and it can start before the game does.
+While a world is open, WorldAPI writes `~/.worldapi/local/<port>.json` with its address and token, readable by you only. minecraft-mcp reads that folder on every call and takes the world opened last whose game still runs. It skips a file that lacks a field or names an address beyond this machine. So it follows you when you leave one world and open another, and it can start before the game does.
 
 While no world is open, tools answer `no_world`: “No Minecraft world with WorldAPI is open.” Open one, and the next call reaches it.
 
@@ -28,6 +28,6 @@ The agent also learns it's in singleplayer: you're the world's owner and the pla
 
 - `WORLDAPI_PLAYER` isn't needed alone in a world, but helps when LAN friends join.
 - `WORLDAPI_LOCAL_DIR` points minecraft-mcp at another folder than `~/.worldapi/local`.
-- `WORLDAPI_URL` and `WORLDAPI_TOKEN` turn the search off and pin one address, such as a second game's `http://127.0.0.1:8111/api/v1`.
+- `WORLDAPI_URL` turns the search off and pins one address, such as a second game's `http://127.0.0.1:8111/api/v1`, with `WORLDAPI_TOKEN` as its token. Without `WORLDAPI_URL`, minecraft-mcp ignores `WORLDAPI_TOKEN` and sends it nowhere: only the world's own token goes, and only to that world.
 
 Next: [Configuration](Configuration).

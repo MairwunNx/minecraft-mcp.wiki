@@ -38,7 +38,7 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 |---|---|---|
 | `get_server_log` | `logs:read` | The console since WorldAPI started, by level and text. |
 | `search_commands` | `commands:read` or `server:console` | The server's commands with their aliases, the plugin that owns each, its description, and its usage. Searches several words at once, or lists one plugin's. |
-| `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | `list_files` answers in text, a line per file with its size, date, and whether `edit_file` can write it. `depth` opens subfolders up to 5 levels, and a folder of more than 50 entries shows as one line: its files, size, and common extensions. `pattern` keeps files matching a glob, and `cursor` reads the next page. `grep`, or `**` in `pattern`, searches the whole tree and answers like `rg -n`. `configs` lists the server's and plugins' config files. `read_file` gives a file as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs and the game's NBT files read too, and a binary file answers in one line with its size. `saveTo` downloads to the agent's machine instead: one file as it is, a folder or several `paths` as a zip, only the files matching `pattern`, and with `extract` unpacked into a folder. The answer holds only the local path, the size, the number of files, and the sha256, so even a world costs the agent one line. A local file is replaced only with `overwrite`, and over HTTP `saveTo` writes only inside `MCP_FILES_DIR` ([Configuration](Configuration)). |
+| `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | `list_files` answers in text, a line per file with its size, date, and whether `edit_file` can write it. `depth` opens subfolders up to 5 levels, and a folder of more than 50 entries shows as one line: its files, size, and common extensions. `pattern` keeps files matching a glob, and `cursor` reads the next page. `grep`, or `**` in `pattern`, searches the whole tree and answers like `rg -n`. `configs` lists the server's and plugins' config files, and `guide` answers with the steps for changing a setting and for installing a plugin from Modrinth. `read_file` gives a file as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs and the game's NBT files read too, and a binary file answers in one line with its size. `saveTo` downloads to the agent's machine instead: one file as it is, a folder or several `paths` as a zip, only the files matching `pattern`, and with `extract` unpacked into a folder. The answer holds only the local path, the size, the number of files, and the sha256, so even a world costs the agent one line. A local file is replaced only with `overwrite`, and over HTTP `saveTo` writes only inside `MCP_FILES_DIR` ([Configuration](Configuration)). |
 
 ## World (8 tools, `world:write`)
 
@@ -173,6 +173,8 @@ Ready-made jobs your client may show as slash commands:
 
 | Prompt | What it does |
 |---|---|
+| `change_setting` | Finds a setting in the server's files, shows you the diff, and after your yes writes it and applies it with a command or a restart. |
+| `install_plugin` | Finds a plugin on Modrinth for your server's version, installs or updates it with its dependencies after your yes, restarts, and checks that it enabled. |
 | `server_health_check` | Checks performance, load, and recent trouble. |
 | `investigate_lag` | Tracks lag down to the worlds, chunks, and entities behind it. |
 | `investigate_grief` | Gathers what the server knows about damage at a place or by a player. |
@@ -190,6 +192,7 @@ Resources that hold game text come fenced as data, like the tools that read it.
 | `worldapi://events/recent` | Recent events, live when the feed runs. |
 | `worldapi://server/console` | The newest console lines, with `logs:read`. |
 | `worldapi://openapi` | WorldAPI's OpenAPI document, every endpoint. |
+| `worldapi://guide/administration` | How to change a setting and install a plugin, step by step, with `files:write`. |
 | `worldapi://guide/webhooks` | How to get each service's webhook URL or bot token, with `webhooks:manage`. |
 
 Next: [Example prompts](Example-prompts).

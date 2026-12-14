@@ -12,7 +12,7 @@ Ask “why doesn't it work?” or “run setup_help”. The `setup_help` tool is
 | `not_worldapi` | Something answers, but not WorldAPI. The address must end with `/api/v1`, after any proxy prefix. |
 | `no_token` | No `WORLDAPI_TOKEN`, so the agent sees only what visitors may. Make a token: see [Tokens and permissions](Tokens-and-permissions). |
 | `token_rejected` | WorldAPI refused the token: revoked, expired, mistyped, or from another server. Make a new one. |
-| `outdated` | WorldAPI is older than 4.6.0. Update it. |
+| `outdated` | WorldAPI is older than 4.9.0. The answer links the jar for its platform: put it in place of the old one and restart. |
 
 ## Read the log
 
@@ -38,11 +38,15 @@ Without `WORLDAPI_URL`, minecraft-mcp looks for a singleplayer world with the Wo
 
 ## Many tools fail
 
-**“WorldAPI x.y.z is older than 4.6.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 4.6's endpoints.
+**“WorldAPI x.y.z is older than 4.9.0”**: update WorldAPI on the server. minecraft-mcp follows WorldAPI 4.9's endpoints. An older one answers a newer endpoint with `not_found` and a newer field with `invalid_body`, and the agent then hears that WorldAPI may be out of date and calls `setup_help`.
 
 ## A tool returns an error
 
-Errors carry WorldAPI's own code, such as `player_offline: …`, or `http_<status>` when WorldAPI sent none. Most player tools need the player online. An error about the connection or the token ends with a hint to call `setup_help`, which says what to fix.
+Errors carry WorldAPI's own code, such as `player_offline: …`, or `http_<status>` when WorldAPI sent none. Most player tools need the player online. An error about the connection or the token ends with a hint to call `setup_help`, which says what to fix. File and shell errors end with what to do next: `binary_file` (no lines to read), `invalid_syntax` (fix the line it names, nothing was written), `file_exists`, `too_large`, `in_use` (the running server holds the path), and `shell_disabled`.
+
+## Shell commands and jars
+
+Shell commands, and adding, replacing, or deleting jars and other programs, need the `host:execute` permission, which only the `owner` group has. Shell commands also need `shell.enabled: true` in WorldAPI's `config.yml` on the host (`plugins/WorldAPI/config.yml` on Paper, `config/worldapi/config.yml` on Fabric and NeoForge), then `/worldapi reload`. Only someone on the host can turn it on. `setup_help` says which of the two is missing. Singleplayer worlds have no shell.
 
 - **`timeout`**: WorldAPI didn't answer within 30 seconds. The server may be busy, frozen, or saving a large world. Try again, and check its TPS with `get_server_status`.
 - **Part of a call failed**: a tool with several steps answers what ran, what failed and why, and what didn't run. Fix the failed step and repeat only that and what didn't run.

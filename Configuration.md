@@ -27,8 +27,8 @@ minecraft-mcp reads its settings from environment variables. Your client passes 
 
 1. minecraft-mcp asks WorldAPI's WebSocket which permissions the token has.
 2. It registers only the tools those permissions allow, and only read tools in read-only mode.
-3. It checks WorldAPI's version and warns when it's older than 4.6.0, and reads where WorldAPI runs: on Fabric and NeoForge the Java script tools stay out, and the agent learns the mods' world names.
-4. It tells the agent which jobs the token can't do, so the agent says so instead of hunting for a missing tool.
+3. It checks WorldAPI's version and warns when it's older than 4.9.0, and reads where WorldAPI runs: on Fabric and NeoForge the Java script tools stay out, and the agent learns the mods' world names.
+4. It tells the agent which jobs the token can't do, so the agent says so instead of hunting for a missing tool, and that WorldAPI is out of date when it is.
 
 Without `WORLDAPI_URL` and with no world open yet, it starts with the tools of a singleplayer world's own token and waits for the game.
 

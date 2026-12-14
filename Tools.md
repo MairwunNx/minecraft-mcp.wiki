@@ -96,7 +96,7 @@ Most of them need the player online. `edit_items` works on players too.
 
 | Tool | What it does |
 |---|---|
-| `setup_help` | Checks the connection and says what to fix: no singleplayer world open, WorldAPI out of reach or not there, a wrong address, a missing, rejected, or too weak token, or read-only mode. Errors that mean a setup problem point the agent to it. |
+| `setup_help` | Checks the connection and says what to fix: no singleplayer world open, WorldAPI out of reach or not there, a wrong address, a missing, rejected, or too weak token, `host:execute` and `shell.enabled` for shell commands and jars, an outdated WorldAPI, or read-only mode. Errors that mean a setup problem point the agent to it. |
 
 ## Configs (1 tool, `files:write`)
 

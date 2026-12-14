@@ -25,6 +25,16 @@ The fence covers more than results:
 
 A player, a world, a script id, or a plugin's path goes into a WorldAPI address. minecraft-mcp refuses `.` and `..` in each of them, so `..` as a script id can't turn a call into one on another endpoint.
 
+## Downloads land where you let them
+
+`read_file` with `saveTo` writes to the machine minecraft-mcp runs on, so its rules are about your disk, not the server:
+
+- On stdio, minecraft-mcp runs as you, on your computer, and writes where you can. `MCP_FILES_DIR` narrows that to one folder.
+- Over `--http`, the client may be someone else, so `saveTo` writes only inside `MCP_FILES_DIR` and is off without it. A path out of the folder is refused, through a link too.
+- It never replaces a file without `overwrite: true`. A download goes to a temporary file first and takes the real name only when it's complete and its sha256 matches WorldAPI's.
+- `extract` unpacks only inside its folder. An entry named with `..` or an absolute path stops the unpacking (the trick called zip slip), and no file is written through a link already in the folder.
+- WorldAPI decides what leaves the server: the same permissions as reading, and never its own folder, keys, or hidden files.
+
 ## The token stays hidden
 
 minecraft-mcp never prints the WorldAPI token and blanks it out of any error. Over the WebSocket it sends the token in the first message, never in the URL.

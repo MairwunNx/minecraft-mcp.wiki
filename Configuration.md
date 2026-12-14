@@ -12,6 +12,7 @@ minecraft-mcp reads its settings from environment variables. Your client passes 
 | `WORLDAPI_PLAYER` | No | Your player name. “I”, “me”, and “my” mean this player, and tools that take a player use it when the agent leaves one out. |
 | `WORLDAPI_READ_ONLY` | No | `1`, `true`, or `yes` hides every tool that changes anything, whatever the token allows. |
 | `MCP_HTTP_TOKEN` | With `--http` beyond loopback | The token HTTP clients must send as `Authorization: Bearer <token>`. Another scheme, or none, gets 401. |
+| `MCP_FILES_DIR` | For downloads over `--http` | The folder `read_file`'s `saveTo` downloads into, on the machine minecraft-mcp runs on. A relative `saveTo` starts there, and a path outside it is refused, links included. Over `--http`, `saveTo` is off without it. On stdio, `saveTo` writes anywhere you can, relative to the working folder, unless you set it. |
 
 ## Command-line flags
 
@@ -35,7 +36,7 @@ Without `WORLDAPI_URL` and with no world open yet, it starts with the tools of a
 ## While it runs
 
 - **Permissions follow the token.** minecraft-mcp asks again every 5 minutes, after WorldAPI answers that the token is invalid or lacks a permission, and when another singleplayer world opens. Tools then appear or disappear, and the client hears of it, so a changed token needs no restart. While WorldAPI is out of reach, the tools stay as they were.
-- **Calls time out.** Every WorldAPI call gives up after 30 seconds with the code `timeout`, so a frozen server doesn't hang the agent.
+- **Calls time out.** A WorldAPI call gives up when 30 seconds pass without a byte from the server, with the code `timeout`, so a frozen server doesn't hang the agent. A download runs as long as its bytes keep coming.
 - **HTTP sessions close when idle.** Over `--http`, a session with no request for 30 minutes closes. A request with a session id the server doesn't know gets 404, and the client starts a new session.
 
 Everything it logs goes to stderr, with the token blanked out.

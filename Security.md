@@ -8,7 +8,7 @@ The agent gets only the tools its WorldAPI token's permissions allow. A `viewer`
 
 ## Honest hints
 
-Every tool tells the client whether it only reads, can be repeated safely, or destroys something, so clients like Claude Code can ask you first. Anything that can kill counts as destructive: `set_player_property` and `update_entity` take health, where 0 kills, and `call_extension` runs whatever a plugin's action does. The server's instructions also tell the agent to confirm explosions, bans, bulk removals, and restarts with you.
+Every tool tells the client whether it only reads, can be repeated safely, or destroys something, so clients like Claude Code can ask you first. Anything that can kill or take back progress counts as destructive: `set_player_property` and `update_entity` take health, where 0 kills, `set_effects` can add instant damage, `set_advancement` can revoke, and `call_extension` runs whatever a plugin's action does. The server's instructions also tell the agent to confirm explosions, bans, bulk removals, and restarts with you.
 
 ## Game text is data
 
@@ -17,8 +17,9 @@ Players write text the agent reads: chat, signs, books, item names, the console,
 The fence covers more than results:
 
 - The resources for events, the console, players online, and server status come fenced too.
-- So do the errors of tools that read game text, since WorldAPI's message can repeat a name it didn't find. The hint to call `setup_help` stays outside.
-- Text inside can't close the fence or open another. Any spelling of the tag loses its bracket: another case, spaces, fullwidth brackets, other dashes, or invisible characters between the letters.
+- So does every error WorldAPI sends, from any tool or resource, since its message can repeat a name it didn't find or a line of a file. The hint to call `setup_help` stays outside.
+- Leaderboards, whose names players choose, and Telegram chat titles in `manage_webhook`, which strangers choose, come fenced too.
+- Text inside can't close the fence or open another. Any spelling of the tag loses its bracket: another case, spaces or nothing between the words, fullwidth brackets, other dashes, Cyrillic or Greek letters that look the same, or invisible characters and combining marks between the letters.
 
 ## Paths stay paths
 
@@ -28,11 +29,13 @@ A player, a world, a script id, or a plugin's path goes into a WorldAPI address.
 
 minecraft-mcp never prints the WorldAPI token and blanks it out of any error. Over the WebSocket it sends the token in the first message, never in the URL.
 
-In singleplayer it sends a token only to the world it came from. It reads the address and the token from the same discovery file, and takes a file only with every field in place and an address on this machine. `WORLDAPI_TOKEN` isn't used there at all: while no world is open, nothing goes out, not even to whatever listens on WorldAPI's default port.
+In singleplayer it sends a token only to the world it came from. It reads the address and the token from the same discovery file, every time, and takes a file only with every field in place, an address on this machine with no user name in it, and a game that still runs as you: a file a crashed game left behind, whose process id now belongs to another user, is skipped. `WORLDAPI_TOKEN` isn't used there at all: while no world is open, nothing goes out, not even to whatever listens on WorldAPI's default port.
 
 ## HTTP needs a password
 
 Over `--http`, the server refuses to listen beyond `localhost` without `MCP_HTTP_TOKEN`. Clients must send it as `Authorization: Bearer <token>`, and the server compares it in constant time, so timing doesn't give it away. Only `/mcp` answers. Put HTTPS in front of it before it leaves your network.
+
+Without `MCP_HTTP_TOKEN`, every program on this machine that can reach `localhost` gets the token's tools, the programs of other users of the computer too. Set `MCP_HTTP_TOKEN` on a computer you share, or use stdio.
 
 Without `MCP_HTTP_TOKEN`, it also answers only requests whose `Host` and `Origin` name this machine (`localhost`, `127.0.0.1`, or `[::1]`). A web page that points its own domain at your machine, a trick called DNS rebinding, gets 403 instead of your tools. A reverse proxy in front of a token-less server must keep `Host` as `localhost`. With `MCP_HTTP_TOKEN` this check is off.
 

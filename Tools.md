@@ -14,7 +14,7 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 
 | Tool | What it does |
 |---|---|
-| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, and container limits, which need `system:read`), and `restart`, a pending restart or stop. |
+| `get_server_status` | Version, players, uptime, TPS, memory, data packs. `include` adds `performance` (tick percentiles, CPU, load per world, the JVM) and `host` (CPU, RAM, swap, disk, and container limits, which need `system:read`), `restart`, a pending restart or stop, and `startup`, how the server last loaded: the time, plugins that didn't enable, and warnings and errors by plugin, with the run before to compare. `bootId` changes with each start, and `phase` says whether the server is starting, running, or stopping. |
 | `list_plugins` | Plugins with their folders and config files. |
 | `get_events` | Recorded events: joins, deaths, advancements, and more. `player.chat` is the chat history (needs `chat:read`), with local lines and who heard them. `player.whisper` holds private messages (needs `logs:read`, and `events.whispers: true` in WorldAPI's config). `words` finds events holding any of some words, or all with `match`, in any language, ignoring accents, and needs `players:private`, as `text` does. `around` reads 5 minutes either side of a moment, the talk around a line. With `player.whisper` in `types`, `player` also finds the private messages sent to that player. Words and private messages need WorldAPI 4.7.0. |
 | `wait_for_event` | Waits for a live event, such as a player joining: 50 seconds by default, up to 300 if your client allows it. With `logs:read`, console lines too. Cancelling the call stops the wait. |
@@ -76,7 +76,7 @@ Most of them need the player online. `edit_items` works on players too.
 |---|---|---|
 | `run_command` | `server:console` | Runs up to 16 console commands in order and returns each one's output. The console may run anything, so this changes the world like an operator would. Every command lands in the audit log. |
 | `save_worlds` | `server:control` | Saves every world. |
-| `restart_server` | `server:control` | Restarts or stops with a countdown and warnings, or cancels one. `get_server_status` with `include: ["restart"]` shows a pending one. |
+| `restart_server` | `server:control` | Restarts or stops with a countdown and warnings, or cancels one. `get_server_status` with `include: ["restart"]` shows a pending one. `wait` (up to 50 seconds, needs `server:read`) waits for the new server and answers how it loaded: the time, plugins that didn't enable, and errors by plugin. A countdown and the load often take longer, so the answer says where the restart stands (countdown, stopping, down, starting), and `action: "wait"` keeps waiting without scheduling anything. The tool sends progress while it waits. WebSockets and `wait_for_event` break with the restart, so the agent waits here. |
 | `list_tokens` | `tokens:manage` | WorldAPI's tokens with its groups, or with `audit`, what each token changed. |
 
 ## Plugins' actions (1 tool)

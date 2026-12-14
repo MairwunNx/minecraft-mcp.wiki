@@ -22,7 +22,7 @@ The agent calls `read_file` on `server.properties` to see the current value and 
 
 ## “Restart the server in ten minutes and warn everyone.” (`admin`)
 
-The agent calls `restart_server` with `countdownSeconds` 600 and a message. Players see warnings in chat as the time runs down, and then the server saves every world and stops. Docker's restart policy or your start script brings it back.
+The agent calls `restart_server` with `countdownSeconds` 600 and a message. Players see warnings in chat as the time runs down, and then the server saves every world and stops. Docker's restart policy or your start script brings it back. With `wait`, the agent stays until the new server answers and tells you how long it took to load and which plugins failed.
 
 > The restart is set for 21:30, and everyone online got the first warning. Say “cancel the restart” to call it off.
 

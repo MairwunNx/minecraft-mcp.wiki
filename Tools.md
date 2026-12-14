@@ -1,6 +1,6 @@
 # Tools
 
-minecraft-mcp has 50 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
+minecraft-mcp has 51 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
 
 One tool is always there, even without a token: `setup_help` checks the connection and says what to fix. See [Troubleshooting](Troubleshooting).
 
@@ -98,13 +98,16 @@ Most of them need the player online. `edit_items` works on players too.
 |---|---|
 | `setup_help` | Checks the connection and says what to fix: no singleplayer world open, WorldAPI out of reach or not there, a wrong address, a missing, rejected, or too weak token, `host:execute` and `shell.enabled` for shell commands and jars, an outdated WorldAPI, or read-only mode. Errors that mean a setup problem point the agent to it. |
 
-## Configs (1 tool, `files:write`)
+## Files (2 tools, `files:write`)
 
 | Tool | What it does |
 |---|---|
 | `edit_file` | Replaces exact text, sets keys by dotted path in YAML, `.properties`, or JSON (comments kept), or writes a whole text file of any name, with `createFolders` for a new folder. `dryRun` shows the change and writes nothing: the agent shows you that diff and writes after your yes. The answer is text: a header like `plugins/LuckPerms/config.yml: +1 −1, sha256 …`, the diff as it is, and an `Apply:` line, the command to run through `run_command` (`lp reload`) or a restart through `restart_server`. No line means the server already uses the change. |
+| `manage_files` | Moves, renames, copies, and deletes files and folders, makes folders, and uploads files, up to 50 steps in order. A rename is a move in the same folder, and `mkdir` makes every folder on the way. `upload` puts a file on the server from a link, which the server downloads itself, such as a plugin's jar from Modrinth, or from a file on the agent's machine, streamed straight from the disk. `extract` unpacks a zip into a folder, such as a data pack. A file in the way stays unless `overwrite`. The steps stop at the first failure, and the answer is a line per step, what failed and what didn't run, and the `Apply:` line, such as a restart for a new jar. The agent asks you before it deletes, replaces, or installs a jar. |
 
 Each write can pass the sha256 that `read_file` shows, so it fails if someone changed the file meanwhile. WorldAPI parses YAML, JSON, HOCON, TOML, and `.properties` before writing: a config that wouldn't parse stays off the disk, and the error shows the numbered lines with a caret under the spot. `force` writes it anyway, only when you ask. An `oldText` that misses shows the closest lines, numbered, and what differs, such as the indentation. The diff and these lines come fenced as game data, since they quote the file.
+
+`manage_files` keeps what WorldAPI keeps: a deleted or replaced text file goes to WorldAPI's backups, a folder or a binary goes for good, and the answer says which. Jars and other programs need `host:execute`. The server folder, a loaded world, and `plugins/`, `mods/`, `config/`, or `libraries/` as a whole can't be deleted or moved while the server runs. A link must be http or https on the internet: WorldAPI refuses this machine and private networks unless its owner allows them, and checks `sha256` when the agent gives one. A local file is read only inside `MCP_FILES_DIR` over `--http` ([Configuration](Configuration)), and WorldAPI checks its sha256 on arrival.
 
 ## Java (4 tools, `code`)
 

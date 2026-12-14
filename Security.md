@@ -66,4 +66,8 @@ WorldAPI writes every change to its audit log with the token's name. `list_token
 
 `code` tools work only when WorldAPI turns scripts on and the token has `code`, which `admin` doesn't include. Treat a `code` or `files:write` token like SSH access.
 
+## The shell is opt-in twice
+
+`run_shell` runs a command on the host as the user the server runs as: SSH access in all but name. It needs `host:execute`, which only `owner` has, and `shell.enabled: true`, which only someone on the host can set, and a singleplayer world doesn't have it. WorldAPI checks who may run a command, not what it does: a command can leave the server folder, and it sees the server's environment variables, passwords in Docker's `environment` included. WorldAPI blanks its own tokens in the output and keeps every command in the audit log. The output comes fenced as data, and the agent asks you before a command that changes or deletes.
+
 Next: [Troubleshooting](Troubleshooting).

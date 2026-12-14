@@ -1,6 +1,6 @@
 # Tools
 
-minecraft-mcp has 51 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
+minecraft-mcp has 52 tools. Related actions share one tool, and most take several targets at once (blocks, players, commands, statistics), so the agent picks fast, makes fewer calls, and spends fewer tokens. Each tool needs a WorldAPI permission, and the agent sees only the tools its token has (see [Tokens and permissions](Tokens-and-permissions)). In read-only mode, only the tools that look stay.
 
 One tool is always there, even without a token: `setup_help` checks the connection and says what to fix. See [Troubleshooting](Troubleshooting).
 
@@ -108,6 +108,18 @@ Most of them need the player online. `edit_items` works on players too.
 Each write can pass the sha256 that `read_file` shows, so it fails if someone changed the file meanwhile. WorldAPI parses YAML, JSON, HOCON, TOML, and `.properties` before writing: a config that wouldn't parse stays off the disk, and the error shows the numbered lines with a caret under the spot. `force` writes it anyway, only when you ask. An `oldText` that misses shows the closest lines, numbered, and what differs, such as the indentation. The diff and these lines come fenced as game data, since they quote the file.
 
 `manage_files` keeps what WorldAPI keeps: a deleted or replaced text file goes to WorldAPI's backups, a folder or a binary goes for good, and the answer says which. Jars and other programs need `host:execute`. The server folder, a loaded world, and `plugins/`, `mods/`, `config/`, or `libraries/` as a whole can't be deleted or moved while the server runs. A link must be http or https on the internet: WorldAPI refuses this machine and private networks unless its owner allows them, and checks `sha256` when the agent gives one. A local file is read only inside `MCP_FILES_DIR` over `--http` ([Configuration](Configuration)), and WorldAPI checks its sha256 on arrival.
+
+## Shell (1 tool, `host:execute`)
+
+Only on a dedicated server, and only once someone on the host sets `shell.enabled: true` in WorldAPI's `config.yml`. A singleplayer world has no shell. Needs WorldAPI 4.9.0.
+
+| Tool | What it does |
+|---|---|
+| `run_shell` | Runs a command in the server folder with the host's shell, `/bin/sh` or `cmd.exe` on Windows, as the user the server runs as: check the disk, unpack an archive, run the server's scripts. The answer starts with a line like `exit 0, 1.2 s, /bin/sh`, then the output as it came, stdout and stderr together. Output over 64 KiB keeps its first and last 32 KiB, and the first line says so. A command can't ask anything: stdin is closed. |
+
+The agent reaches for `run_shell` last: files go through the file tools, the game through `run_command`. It asks you before a command that changes or deletes something. With the shell off, the tool says how to turn it on before the command goes anywhere.
+
+`timeoutSeconds` is 50 by default, because clients built on the MCP SDK give up on a call after 60 seconds. Up to 600 works when your client asks for progress: the tool then reports every 10 seconds, and a client that restarts its timeout on progress waits to the end. A client that asks for none gets an error for more than 50, and nothing runs. When the time runs out, WorldAPI kills the command and every process it started. The output comes fenced as game data.
 
 ## Java (4 tools, `code`)
 

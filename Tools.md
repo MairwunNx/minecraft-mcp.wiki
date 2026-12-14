@@ -102,9 +102,9 @@ Most of them need the player online. `edit_items` works on players too.
 
 | Tool | What it does |
 |---|---|
-| `edit_file` | Replaces exact text, sets keys by dotted path in YAML, `.properties`, or JSON (comments kept), or writes a whole file. |
+| `edit_file` | Replaces exact text, sets keys by dotted path in YAML, `.properties`, or JSON (comments kept), or writes a whole text file of any name, with `createFolders` for a new folder. `dryRun` shows the change and writes nothing: the agent shows you that diff and writes after your yes. The answer is text: a header like `plugins/LuckPerms/config.yml: +1 −1, sha256 …`, the diff as it is, and an `Apply:` line, the command to run through `run_command` (`lp reload`) or a restart through `restart_server`. No line means the server already uses the change. |
 
-Each write can pass the sha256 that `read_file` shows, so it fails if someone changed the file meanwhile.
+Each write can pass the sha256 that `read_file` shows, so it fails if someone changed the file meanwhile. WorldAPI parses YAML, JSON, HOCON, TOML, and `.properties` before writing: a config that wouldn't parse stays off the disk, and the error shows the numbered lines with a caret under the spot. `force` writes it anyway, only when you ask. An `oldText` that misses shows the closest lines, numbered, and what differs, such as the indentation. The diff and these lines come fenced as game data, since they quote the file.
 
 ## Java (4 tools, `code`)
 

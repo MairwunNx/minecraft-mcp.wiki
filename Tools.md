@@ -38,7 +38,7 @@ Permissions `server:read`, `players:read`, `events:read`, and `chat:read`. Coord
 |---|---|---|
 | `get_server_log` | `logs:read` | The console since WorldAPI started, by level and text. |
 | `search_commands` | `commands:read` or `server:console` | The server's commands with their aliases, the plugin that owns each, its description, and its usage. Searches several words at once, or lists one plugin's. |
-| `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | Folders and the server's and plugins' config files, and files as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs too. |
+| `list_files`, `read_file` | `files:read`, or `logs:read` under `logs/` | `list_files` answers in text, a line per file with its size, date, and whether `edit_file` can write it. `depth` opens subfolders up to 5 levels, and a folder of more than 50 entries shows as one line: its files, size, and common extensions. `pattern` keeps files matching a glob, and `cursor` reads the next page. `grep`, or `**` in `pattern`, searches the whole tree and answers like `rg -n`. `configs` lists the server's and plugins' config files. `read_file` gives a file as numbered lines: a page at a time, from the end, or with grep and context. Gzipped logs too. |
 
 ## World (8 tools, `world:write`)
 

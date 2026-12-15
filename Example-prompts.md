@@ -16,9 +16,33 @@ The agent calls `list_files` on `logs/` to find the last session's log. Then it 
 
 ## “Raise the view distance to 12.” (`owner`)
 
-The agent calls `read_file` on `server.properties` to see the current value and its sha256. Then it calls `edit_file` with `values` `{ "view-distance": 12 }` and that sha256, so the write fails if someone changed the file meanwhile. Your client asks you to confirm first, since the tool changes a file.
+The agent calls `list_files` with `grep` `view-distance` to find the setting, which lives in `server.properties`, and `read_file` on that line for the current value and the file's sha256. Then it calls `edit_file` with `values` `{ "view-distance": 12 }`, that sha256, and `dryRun`, and shows you the diff. After your yes, it writes the same change, which fails if someone changed the file meanwhile.
 
-> Done: `view-distance` is 12 instead of 10, and the previous file is in WorldAPI's backups. The server reads it only at start, so it takes effect after a restart. Restart in five minutes with a warning?
+> Here's the change: `view-distance` goes from 10 to 12 in `server.properties`. The server reads it only at start, so it takes a restart. Write it?
+
+Once it's written, the `Apply:` line asks for a restart. With your yes, the agent calls `restart_server` with `wait` and reads how the server loaded.
+
+> Done: the server is back after 31 seconds with view distance 12, and every plugin enabled.
+
+The `change_setting` prompt starts this job for you.
+
+## “Install Chunky.” (`owner`)
+
+The agent calls `get_server_status` for the platform and the game version, and `list_plugins` to see whether Chunky is there already. With its own web tools, it finds the newest release of Chunky on Modrinth for that version, and the plugins it requires.
+
+> Chunky 1.4.40 for Paper 26.3, from modrinth.com/plugin/chunky. It needs nothing else, and it takes a restart. Install it?
+
+After your yes, it calls `manage_files` once: an `upload` of the jar from Modrinth's link into `plugins/`, which the server downloads itself, and a `delete` of an older Chunky jar if there is one. Then `restart_server` with `wait`, and `list_plugins` to check that Chunky enabled. Jars need `host:execute`, so this takes an `owner` token.
+
+> Chunky 1.4.40 runs: the server loaded in 29 seconds, and nothing failed. Its config is in `plugins/Chunky/config.yml`.
+
+The `install_plugin` prompt starts this job for you.
+
+## “Download the world to my Downloads folder.” (`admin`)
+
+The agent calls `save_worlds` so the files on disk are current, then `read_file` with `path` `world` and `saveTo` your Downloads folder. WorldAPI sends the folder as a zip, which goes straight to your disk: the agent sees only one line.
+
+> Saved `~/Downloads/world.zip`: 1.8 GB, 4,120 files. Windows, macOS, and Linux open it without extra programs.
 
 ## “Restart the server in ten minutes and warn everyone.” (`admin`)
 

@@ -52,9 +52,9 @@ Without `MCP_HTTP_TOKEN`, it also answers only requests whose `Host` and `Origin
 
 ## Config writes are opt-in
 
-- Changing files needs `files:write`, which only WorldAPI's `owner` group has. `admin` doesn't include it.
+- Changing files needs `files:write`, which only WorldAPI's `owner` group has. `admin` doesn't include it. Adding, replacing, or deleting a jar or another program also needs `host:execute`, which only `owner` has too.
 - WorldAPI keeps the previous version of every file it changes.
-- WorldAPI refuses to touch logs and the lists the server keeps in memory, and never shows its own config, keys, or databases.
+- WorldAPI keeps logs read-only. `ops.json`, the whitelist, and the ban lists change through the server itself, as the matching commands would, so a write to them is an op or a ban. WorldAPI never shows its own config, keys, or databases, or what its owner hides with `files.hidden`.
 - A write can pass the file's sha256, so it fails if someone changed the file meanwhile.
 - A change takes effect after a restart or the plugin's reload. Servers that copy their configs on start (some Docker images, a repository) undo it then.
 
